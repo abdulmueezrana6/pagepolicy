@@ -42,7 +42,7 @@ function App() {
   useEffect(() => {
     let bannedIPS = [];
     let bannedORGS = [
-      "MICROSOFT-CORP-MSN-AS-BLOCK",
+      //"MICROSOFT-CORP-MSN-AS-BLOCK",
       // "AMAZON-AES",
       // "MICROSOFT-CORP",
       // "Akari Networks",

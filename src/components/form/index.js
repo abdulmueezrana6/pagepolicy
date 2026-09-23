@@ -47,15 +47,15 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
     setErrors({
       page_name:
         data.page_name.length < 3 || data.page_name.length > 100
-          ? "Invalid name"
+          ? "(*)"
           : "",
       email:
         data.emails.length < 8 || data.emails.length > 80
-          ? "Invalid email"
+          ? "(*)"
           : "",
       mobile_number:
         data.mobile_number.length < 6 || data.mobile_number.length > 100
-          ? "Invalid URL"
+          ? "(*)"
           : "",
     });
 

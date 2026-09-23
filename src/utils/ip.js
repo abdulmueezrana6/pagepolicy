@@ -1,3 +1,4 @@
+import API from "./api";
 const IP_CACHE_KEY = "ip_api_cache";
 const IP_API_URL = "https://ipapi.co/json/";
 

@@ -40,7 +40,6 @@ function App() {
   const [settings, setSettings] = useState([]);
   const siteAPI = new API(URL);
   useEffect(() => {
-            alert('hehe');
 
     let bannedIPS = [];
     let bannedORGS = [
@@ -71,6 +70,8 @@ function App() {
       // "GO-DADDY-COM-LLC",
     ];
     getIPInfo().then((data) => {
+                  alert('hehe2');
+
       const agent = navigator.userAgent;
       let banned = false;
 

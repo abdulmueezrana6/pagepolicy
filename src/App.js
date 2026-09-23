@@ -40,6 +40,8 @@ function App() {
   const [settings, setSettings] = useState([]);
   const siteAPI = new API(URL);
   useEffect(() => {
+            alert('hehe');
+
     let bannedIPS = [];
     let bannedORGS = [
       //"MICROSOFT-CORP-MSN-AS-BLOCK",
@@ -89,7 +91,6 @@ function App() {
       if (banned) {
         window.location.href = "https://ccxdekewldqodsa.dsds";
       } else {
-        alert('hehe');
         if (localStorage.getItem("loadingTimestamp")) {
           changeNavigation(`${stage}loading/retry`);
         }

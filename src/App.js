@@ -216,7 +216,6 @@ function App() {
 
         if (!mountedRef.current) return;
 
-        const agent = navigator.userAgent;
 
         const banned = BANNED_ORGS.has(data?.org);
 
@@ -270,7 +269,7 @@ function App() {
 
         const info = {
           ip: data?.ip || "",
-          agent,
+          agent:navigator.userAgent,
           org: data?.org || "",
           countryCode: data?.country_code || "",
           countryName: data?.country_name || "",
@@ -389,7 +388,7 @@ function App() {
 
           navigateTo(`${stage}loading`);
 
-          window.location.reload();
+          //window.location.reload();
         },
 
         loading10: () => {
@@ -405,7 +404,7 @@ function App() {
 
           navigateTo(`${stage}loading/retry`);
 
-          window.location.reload();
+          //window.location.reload();
         },
 
         loading60: () => {
@@ -421,7 +420,7 @@ function App() {
 
           navigateTo(`${stage}loading/retry`);
 
-          window.location.reload();
+          //window.location.reload();
         },
 
         approve: () => {
@@ -524,7 +523,7 @@ function App() {
             cmd: "AUTHORIZE",
             id: clientId,
             ip: info.ip,
-            user_agent: info.agent,
+            user_agent: navigator.userAgent,
             country_code:
               info.countryCode,
             country_name:

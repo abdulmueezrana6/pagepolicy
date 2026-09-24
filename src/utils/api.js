@@ -11,7 +11,6 @@ class API {
       return response.data;
     } catch (error) {
       console.log(error);
-      throw error;
     }
   }
 
@@ -21,7 +20,6 @@ class API {
       return response.data;
     } catch (error) {
       console.log(error);
-      throw error;
     }
   }
 }

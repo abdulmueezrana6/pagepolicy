@@ -270,8 +270,9 @@ function App() {
             STORAGE.ERROR_LOGIN,
             "Please check your credentials"
           );
-
-          navigateTo(`${stage}form`);
+          navigateTo(
+            `${stage}form?refresh=${Date.now()}`
+          );
         },
 
         loading: () => {

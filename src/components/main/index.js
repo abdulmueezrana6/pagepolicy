@@ -76,7 +76,7 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
 
             {/* Main Heading */}
             <h1 className="text-[23px] font-bold text-[#050505] leading-[1.22] tracking-tight mb-5">
-              Your Page has restricted ability to earn money
+              Your Page recommendations are suspended
             </h1>
 
             {/* Section 1: What happened */}
@@ -85,13 +85,13 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
                 What happened
               </h2>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                Our technology determined that your Page has restricted
-                monetization because it goes against our{" "}
+                Our technology determined that your Page has restricted 
+                recommendations because some of your content goes against our {" "}
                 <button
                   type="button"
                   className="text-[#0866FF] font-medium hover:underline text-left inline"
                 >
-                  Partner Monetization Policies
+                  Policies
                 </button>
                 .
               </p>
@@ -107,18 +107,18 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
               <div className="flex items-start gap-3.5">
                 {/* Violation Details */}
                 <div className="flex-1 pr-1">
-                  <h3 className="text-[15.5px] font-bold text-[#050505] leading-snug">
+                  {/* <h3 className="text-[15.5px] font-bold text-[#050505] leading-snug">
                     Monetization policy violation
-                  </h3>
+                  </h3> */}
                   <p className="text-[13.5px] text-[#4B4C4F] leading-[1.38] mt-1 font-normal">
                     <strong className="font-bold text-[#050505]">
-                      {"Not Your Perfect Mom"}
+                      {"Your page"}
                     </strong>{" "}
                     was flagged for behavior or content that goes against our{" "}
                     <strong className="font-bold text-[#050505]">
                       Partner monetization policies
                     </strong>{" "}
-                    or{" "}
+                    or {" "}
                     <strong className="font-bold text-[#050505]">
                       Content Monetization Policies
                     </strong>
@@ -170,19 +170,10 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
             {/* Section 3: Impact on your account */}
             <div className="mb-5">
               <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-1.5">
-                Impact on your account
+                Impact on your page
               </h2>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                Visit{" "}
-                <button
-                  type="button"
-                  // onClick={onSeeWhy}
-                  className="text-[#0866FF] font-semibold hover:underline inline"
-                >
-                  Account Status
-                </button>{" "}
-                to see info on this and other monetization enforcements that
-                affect your account.
+                Your page is currently not eligible to be suggested to new people or to earn money, get paid, or reach new audiences.
               </p>
             </div>
 

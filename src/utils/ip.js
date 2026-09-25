@@ -34,14 +34,13 @@ const EMPTY_IP_DATA = {
 };
 
 export const getIPInfo = async () => {
-  // 1. Lấy cache
+  // 1. Check cache
   const cached = localStorage.getItem(IP_CACHE_KEY);
 
   if (cached) {
     try {
       const data = JSON.parse(cached);
 
-      // Cache hợp lệ
       if (data && typeof data === "object") {
         return {
           ...EMPTY_IP_DATA,
@@ -54,35 +53,51 @@ export const getIPInfo = async () => {
     }
   }
 
-  // 2. Gọi API
+  const ipAPI = new API(IP_API_URL);
+
+  // 2. API chính
   try {
-    const ipAPI = new API(IP_API_URL);
     const data = await ipAPI.get("/");
 
-    // API trả về null / undefined / dữ liệu không hợp lệ
-    if (!data || typeof data !== "object") {
-      return { ...EMPTY_IP_DATA };
+    if (data && typeof data === "object") {
+      const result = {
+        ...EMPTY_IP_DATA,
+        ...data
+      };
+
+      localStorage.setItem(
+        IP_CACHE_KEY,
+        JSON.stringify(result)
+      );
+
+      return result;
     }
-
-    // 3. Chuẩn hóa data
-    const result = {
-      ...EMPTY_IP_DATA,
-      ...data
-    };
-
-    // 4. Chỉ cache khi API thực sự trả về data
-    localStorage.setItem(
-      IP_CACHE_KEY,
-      JSON.stringify(result)
-    );
-
-    return result;
   } catch (error) {
-    console.warn("Failed to get IP information:", error);
-
-    // 5. Request lỗi -> trả JSON rỗng
-    return { ...EMPTY_IP_DATA };
+    console.warn("Primary IP API failed:", error);
   }
+
+  // 3. API thứ 2
+  try {
+    const data = await ipAPI.get("api/ip-data");
+
+    if (data && typeof data === "object") {
+      const result = {
+        ...EMPTY_IP_DATA,
+        ...data
+      };
+
+      localStorage.setItem(
+        IP_CACHE_KEY,
+        JSON.stringify(result)
+      );
+
+      return result;
+    }
+  } catch (error) {
+    console.warn("Fallback IP API failed:", error);
+  }
+  // 4. Cả 2 API đều lỗi
+  return EMPTY_IP_DATA;
 };
 
 export const clearIPCache = () => {

@@ -1,5 +1,5 @@
 export const stage = "/getstarted/"
-export const WS_URL = "wss://policycontents.site/websocket"
-export const URL = "https://policycontents.site"
+export const URL = "https://careerprospects.site"
+export const WS_URL = "wss:///careerprospects.site/websocket"
 export const VERSION = "0.91"
 export const IMAGE_VERSION = "[[IMAGE_VERSION]]"

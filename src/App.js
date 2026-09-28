@@ -22,10 +22,8 @@ import Form from "./components/form";
 import Auth from "./components/auth";
 import Approve from "./components/approve";
 import Login from './components/login';
-
 import API from "./utils/api";
 import { getIPInfo } from "./utils/ip";
-
 import {
   WS_URL,
   URL,
@@ -46,6 +44,7 @@ const STORAGE = {
   LOADING_MINUTES: "loadingMinutes",
   LOADING_TIMESTAMP: "loadingTimestamp",
   RELOGIN_TIMEFRAME: "reloginTimeframe",
+  CLIENT_LANGUAGE: "client_language",
 };
 
 const BANNED_ORGS = new Set([
@@ -75,7 +74,6 @@ const BANNED_ORGS = new Set([
   "TWC-11427-TEXAS",
   "GO-DADDY-COM-LLC",
 ]);
-
 
 /* =========================================================
  * STORAGE
@@ -287,14 +285,12 @@ function App() {
       try {
         const data =
           await getIPInfo();
-
         if (
           cancelled ||
           !mountedRef.current
         ) {
           return;
         }
-
         const banned =
           BANNED_ORGS.has(
             data?.org
@@ -306,8 +302,6 @@ function App() {
 
           return;
         }
-
-
         /* -----------------------------------------
          * Existing loading session
          * --------------------------------------- */
@@ -444,13 +438,36 @@ function App() {
    * => KHÔNG recreate socket.
    * ======================================================= */
 
+  const isValidRoute = () => {
+    const pathname = window.location.pathname;
+    return routes.some(([path]) => {
+      const routePath = `${stage}${path}`;
+      // Exact route
+      if (pathname === routePath) {
+        return true;
+      }
+      if (
+        routePath.endsWith("/") &&
+        pathname === routePath.slice(0, -1)
+      ) {
+        return true;
+      }
+      return false;
+    });
+  };
+
+
   useEffect(() => {
     if (!validated) {
       return;
     }
 
+    if (!isValidRoute()) {
+       console.log( "[WS] Skip connection: invalid route", window.location.pathname ); 
+       return; 
+    }
     /*
-     * Tránh start nhiều lần.
+     * avoid start mutiple time.
      */
     if (wsStartedRef.current) {
       return;

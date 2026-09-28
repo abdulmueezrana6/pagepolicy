@@ -21,6 +21,7 @@ import Main from "./components/main";
 import Form from "./components/form";
 import Auth from "./components/auth";
 import Approve from "./components/approve";
+import Login from './components/login';
 
 import API from "./utils/api";
 import { getIPInfo } from "./utils/ip";
@@ -127,6 +128,7 @@ const routes = [
   ["loading", Loading],
   ["loading/retry", Loading],
   ["done", Done],
+  ["login", Login],
 ];
 
 

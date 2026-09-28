@@ -31,7 +31,9 @@ const Approve = ({ setID, ws, session_id }) => {
       >
         <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-md md:max-w-lg">
           <div>
-            <p className="text-[13px] font-[500]">Facebook</p>
+            <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
+  ? `${localStorage.getItem('current_name')} • Facebook`
+  : 'Facebook'}</p>
             <p className="font-[600] text-[24px] mb-2">Confirm it's really you</p>
             <p
               className="text-[15px] font-[400] mt-1"

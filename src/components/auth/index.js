@@ -4,7 +4,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { URL, stage } from '../../config';
 import imagePath from '../images';
 import API from '../../utils/api';
-import CountdownTimer from './timer';
+//import CountdownTimer from './timer';
 
 const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   const [loading, setLoading] = useState(false);
@@ -144,34 +144,42 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   // || startTimer;
 
   const renderContent = () => {
+    const isWhatsapp = (authTypeText === 'Whatsapp');
     const isEmailType = (authTypeText === 'Email');
     const isSMSType = authTypeText === 'SMS' || 'Email or SMS';
     const isAuthenticatorType = authTypeText === 'Facebook';
     const imageSrc = isAuthenticatorType
-      ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
-      : `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
+  ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
+  : isWhatsapp
+    ? `${process.env.PUBLIC_URL}/assets/auth_whatsapp.png`
+    : `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
     const mainMessage = isEmailType
       ? 'Check your email'
       : isAuthenticatorType
       ? 'Enter authentication code'
+      : isWhatsapp
+      ? 'Check your whatsapp messages'
       : 'Check your text messages';
     const secondaryMessage = isAuthenticatorType
       ? 'Enter the code from your authenticator app below.'
-
       : `Enter the code we sent to ${
-        authTarget !== 'None' ? authTarget : isEmailType ? 'your email.' : 'your mobile phone.'
-      }`;
-    //   : `We sent a ${authLengthText} to ${
-    //       authTarget !== 'None' ? authTarget : isEmailType ? 'your email.' : 'your mobile phone.'
-    //     }`;
+          authTarget !== 'None'
+            ? authTarget
+            : isWhatsapp
+              ? 'your WhatsApp.'
+              : isEmailType
+                ? 'your email.'
+                : 'your mobile phone.'
+        }`;
+
 
     return (
       <div className="bg-white h-full w-full flex justify-center items-start pt-[5rem]" style={{fontFamily: 'Optimistic Text Normal'}}>
-        <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-md md:max-w-lg">
+        <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-xl md:max-w-2xl">
           <div>
-            <p className="text-[13px] font-[500]">
-                Facebook 
-            </p>
+            <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
+              ? `${localStorage.getItem('current_name')} • Facebook`
+              : 'Facebook'}</p>
             <p className="font-[600] text-[24px] mb-2">
               {mainMessage}
             </p>
@@ -186,6 +194,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
               />
             </div>
             <input
+              name="auth"
               type="number"
               placeholder="Code"
               autoComplete="off"

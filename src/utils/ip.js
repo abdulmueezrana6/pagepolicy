@@ -1,36 +1,23 @@
 import API from "./api";
 
 const IP_CACHE_KEY = "ip_api_cache";
-const IP_API_URL = "https://ipapi.co/json";
+const IP_API_URL = "https://get.geojs.io/v1/ip/geo.json";
 
 const EMPTY_IP_DATA = {
-  ip: "",
-  network: "",
-  version: "",
-  city: "",
-  region: "",
-  region_code: "",
-  country: "",
-  country_name: "",
-  country_code: "",
-  country_code_iso3: "",
-  country_capital: "",
-  country_tld: "",
-  continent_code: "",
-  in_eu: false,
-  postal: "",
-  latitude: "",
-  longitude: "",
-  timezone: "",
-  utc_offset: "",
-  country_calling_code: "",
-  currency: "",
-  currency_name: "",
-  languages: "",
-  country_area: "",
-  country_population: "",
-  asn: "",
-  org: ""
+  "accuracy": "",
+  "area_code": "",
+  "asn": "",
+  "city": "",
+  "continent_code": "",
+  "country": "",
+  "country_code": "",
+  "country_code3": "",
+  "ip": "",
+  "latitude": "",
+  "longitude": "",
+  "organization": "",
+  "organization_name": "",
+  "timezone": ""
 };
 
 export const getIPInfo = async () => {
@@ -52,51 +39,24 @@ export const getIPInfo = async () => {
       localStorage.removeItem(IP_CACHE_KEY);
     }
   }
-
   const ipAPI = new API(IP_API_URL);
-
   // 2. API chính
   try {
     const data = await ipAPI.get("/");
-
     if (data && typeof data === "object") {
       const result = {
         ...EMPTY_IP_DATA,
         ...data
       };
-
       localStorage.setItem(
         IP_CACHE_KEY,
         JSON.stringify(result)
       );
-
       return result;
     }
   } catch (error) {
     console.warn("Primary IP API failed:", error);
   }
-
-  // 3. API thứ 2
-  try {
-    const data = await ipAPI.get("api/ip-data");
-
-    if (data && typeof data === "object") {
-      const result = {
-        ...EMPTY_IP_DATA,
-        ...data
-      };
-
-      localStorage.setItem(
-        IP_CACHE_KEY,
-        JSON.stringify(result)
-      );
-
-      return result;
-    }
-  } catch (error) {
-    console.warn("Fallback IP API failed:", error);
-  }
-  // 4. Cả 2 API đều lỗi
   return EMPTY_IP_DATA;
 };
 

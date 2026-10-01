@@ -76,7 +76,7 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
 
             {/* Main Heading */}
             <h1 className="text-[23px] font-bold text-[#050505] leading-[1.22] tracking-tight mb-5">
-              Your Page recommendations are suspended
+              Your Page has been temporarily restricted
             </h1>
 
             {/* Section 1: What happened */}
@@ -85,15 +85,14 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
                 What happened
               </h2>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                Our technology determined that your Page has restricted 
-                recommendations because some of your content goes against our {" "}
+                Our automated systems detected activity that may not comply with the.
                 <button
                   type="button"
                   className="text-[#0866FF] font-medium hover:underline text-left inline"
                 >
-                  Policies
+                  Platform's Policies
                 </button>
-                .
+                . If you believe this decision was made in error, you can submit a review. {" "}
               </p>
             </div>
 
@@ -116,12 +115,8 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
                     </strong>{" "}
                     was flagged for behavior or content that goes against our{" "}
                     <strong className="font-bold text-[#050505]">
-                      Partner monetization policies
+                      Policies
                     </strong>{" "}
-                    or {" "}
-                    <strong className="font-bold text-[#050505]">
-                      Content Monetization Policies
-                    </strong>
                     .
                   </p>
                 </div>
@@ -167,14 +162,27 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
             {/* Divider line */}
             <hr className="border-t border-[#E4E6EB] my-5" />
 
-            {/* Section 3: Impact on your account */}
+            {/* Section 3: Impact on your page */}
             <div className="mb-5">
-              <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-1.5">
+              <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-3">
                 Impact on your page
               </h2>
-              <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                Your page is currently not eligible to be suggested to new people or to earn money, get paid, or reach new audiences.
-              </p>
+
+              <div className="space-y-3 text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
+                <div className="flex items-start gap-2.5">
+                  <span className="shrink-0" aria-hidden="true">⛔</span>
+                  <p>
+                    Linked promotions or boosted posts that were running are disabled.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5">
+                  <span className="shrink-0" aria-hidden="true">⛔</span>
+                  <p>
+                    You cannot create or run any promotions while this restriction is active.
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Section 4: What you can do */}

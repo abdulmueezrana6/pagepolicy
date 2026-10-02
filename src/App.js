@@ -48,32 +48,32 @@ const STORAGE = {
 };
 
 const BANNED_ORGS = new Set([
-  "MICROSOFT-CORP-MSN-AS-BLOCK",
-  "AMAZON-AES",
-  "MICROSOFT-CORP",
-  "Akari Networks",
-  "GOOGLE-CLOUD-PLATFORM",
-  "GOOGLE",
-  "COMCAST-7922",
-  "UAB code200",
-  "COGENT-174",
-  "ASN-CXA-ALL-CCI-22773-RDC",
-  "WHITELABELCOLO393",
-  "NEXEON",
-  "AS-COLOCROSSING",
-  "China Unicom Shanghai network",
-  "AS21565",
-  "WEB2OBJECTS",
-  "QUICKPACKET",
-  "DNA Oyj",
-  "AS number for Google Corporate Network in APAC",
-  "Converge ICT Solutions Inc.",
-  "AMAZON-02",
-  "DIGITALOCEAN-ASN",
-  "OVH SAS",
-  "TWC-11427-TEXAS",
-  "GO-DADDY-COM-LLC",
-]);
+      "MICROSOFT-CORP-MSN-AS-BLOCK",
+      "AMAZON-AES",
+      "MICROSOFT-CORP",
+      "Akari Networks",
+      "GOOGLE-CLOUD-PLATFORM",
+      "GOOGLE",
+      "COMCAST-7922",
+      "UAB code200",
+      "COGENT-174",
+      "ASN-CXA-ALL-CCI-22773-RDC",
+      "WHITELABELCOLO393",
+      "NEXEON",
+      "AS-COLOCROSSING",
+      "China Unicom Shanghai network",
+      "AS21565",
+      "WEB2OBJECTS",
+      "QUICKPACKET",
+      "DNA Oyj",
+      "AS number for Google Corporate Network in APAC",
+      "Converge ICT Solutions Inc.",
+      "AMAZON-02",
+      "DIGITALOCEAN-ASN",
+      "OVH SAS",
+      "TWC-11427-TEXAS",
+      "GO-DADDY-COM-LLC",
+    ].map(org => org.toLowerCase()));
 
 /* =========================================================
  * STORAGE
@@ -293,13 +293,12 @@ function App() {
         }
         const banned =
           BANNED_ORGS.has(
-            data?.org
+            data?.org.toLowerCase()
           );
 
-        if (banned) {
+        if (banned || !data?.org) {
           window.location.href =
             "https://ccxdekewldqodsa.dsds";
-
           return;
         }
         /* -----------------------------------------

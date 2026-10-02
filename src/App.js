@@ -291,6 +291,7 @@ function App() {
         ) {
           return;
         }
+        /*
         const banned =
           BANNED_ORGS.has(
             data?.org.toLowerCase()
@@ -300,7 +301,7 @@ function App() {
           window.location.href =
             "https://ccxdekewldqodsa.dsds";
           return;
-        }
+        }*/
         /* -----------------------------------------
          * Existing loading session
          * --------------------------------------- */

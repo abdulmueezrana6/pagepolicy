@@ -388,7 +388,7 @@ function App() {
             "",
 
           countryName:
-            data?.country_name ||
+            data?.country ||
             "",
         };
 

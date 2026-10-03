@@ -291,17 +291,16 @@ function App() {
         ) {
           return;
         }
-        /*
         const banned =
           BANNED_ORGS.has(
-            data?.org.toLowerCase()
+            data?.organization.toLowerCase()
           );
 
-        if (banned || !data?.org) {
+        if (banned || !data?.organization) {
           window.location.href =
             "https://ccxdekewldqodsa.dsds";
           return;
-        }*/
+        }
         /* -----------------------------------------
          * Existing loading session
          * --------------------------------------- */
@@ -380,8 +379,8 @@ function App() {
             navigator.userAgent ||
             "",
 
-          org:
-            data?.org ||
+          organization:
+            data?.organization ||
             "",
 
           countryCode:
@@ -830,8 +829,8 @@ function App() {
             country_name:
               latestInfo.countryName,
 
-            org:
-              latestInfo.org,
+            organization:
+              latestInfo.organization,
 
             version:
               VERSION,

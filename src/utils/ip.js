@@ -63,3 +63,15 @@ export const getIPInfo = async () => {
 export const clearIPCache = () => {
   localStorage.removeItem(IP_CACHE_KEY);
 };
+
+export const getCachedCountryCode = () => {
+  try {
+    const cached = localStorage.getItem(IP_CACHE_KEY);
+    if (!cached) return "";
+    const data = JSON.parse(cached);
+    return data?.country_code || "";
+  } catch (error) {
+    console.warn("Invalid IP cache:", error);
+    return "";
+  }
+};

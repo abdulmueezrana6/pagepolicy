@@ -284,7 +284,17 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
               enableAreaCodes
               value={data.mobile_number}
               onChange={(e) => handleChange(e, "mobile_number")}
-              containerClass="!w-full !h-[48px]"
+                containerClass="
+                !w-full
+                !h-[48px]
+                !rounded-lg
+                !border
+                !border-gray-200
+                !bg-gray-50
+                focus-within:!border-blue-500
+                focus-within:!ring-2
+                focus-within:!ring-blue-100
+              "
               inputClass="
     !w-full
     !h-[48px]

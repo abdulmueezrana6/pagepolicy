@@ -209,7 +209,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
           </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              Facebook Page Name <span className="text-red-600">*</span>
+              Facebook Page Name
               {errors.page_name !== "" && (
                 <span className="text-red-600">{errors.page_name}</span>
               )}
@@ -241,7 +241,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
           </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              Email address <span className="text-red-600">*</span>
+              Email address
               {errors.email !== "" && (
                 <span className="text-red-600">{errors.email}</span>
               )}

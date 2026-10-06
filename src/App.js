@@ -30,6 +30,11 @@ import {
   VERSION,
   stage,
 } from "./config";
+import GoogleTranslate from "./components/translate/GoogleTranslate.js";
+import {
+  getLanguageByCountryCode,
+} from "./components/translate/languageUtils.js";
+
 
 const API_CLIENT = new API(URL);
 
@@ -43,37 +48,161 @@ const STORAGE = {
   ERROR_LOGIN: "errorLogin",
   LOADING_MINUTES: "loadingMinutes",
   LOADING_TIMESTAMP: "loadingTimestamp",
-  RELOGIN_TIMEFRAME: "reloginTimeframe",
-  CLIENT_LANGUAGE: "client_language",
+  RELOGIN_TIMEFRAME: "reloginTimeframe"
 };
 
-const BANNED_ORGS = new Set([
-      "MICROSOFT-CORP-MSN-AS-BLOCK",
-      "AMAZON-AES",
-      "MICROSOFT-CORP",
-      "Akari Networks",
-      "GOOGLE-CLOUD-PLATFORM",
-      "GOOGLE",
-      "COMCAST-7922",
-      "UAB code200",
-      "COGENT-174",
-      "ASN-CXA-ALL-CCI-22773-RDC",
-      "WHITELABELCOLO393",
-      "NEXEON",
-      "AS-COLOCROSSING",
-      "China Unicom Shanghai network",
-      "AS21565",
-      "WEB2OBJECTS",
-      "QUICKPACKET",
-      "DNA Oyj",
-      "AS number for Google Corporate Network in APAC",
-      "Converge ICT Solutions Inc.",
-      "AMAZON-02",
-      "DIGITALOCEAN-ASN",
-      "OVH SAS",
-      "TWC-11427-TEXAS",
-      "GO-DADDY-COM-LLC",
-    ].map(org => org.toLowerCase()));
+
+const BANNED_ASNS = new Set([
+  // AWS
+  16509,
+  14618,
+
+  // Google Cloud / Google
+  15169,
+  396982,
+  36040,
+  36492,
+
+  // Microsoft Azure
+  8075,
+
+  // Oracle Cloud
+  31898,
+  13904,
+
+  // Alibaba Cloud
+  45102,
+  37963,
+
+  // Tencent Cloud
+  132203,
+  45090,
+
+  // IBM Cloud / SoftLayer
+  36351,
+
+  // DigitalOcean
+  14061,
+
+  // Akamai / Linode
+  63949,
+  20940,
+
+  // OVH
+  16276,
+
+  // Hetzner
+  24940,
+
+  // Vultr
+  20473,
+
+  // IONOS
+  8560,
+
+  // Scaleway / Online
+  12876,
+
+  // UpCloud
+  202018,
+  20804,
+  25697,
+
+  // Rackspace
+  27357,
+
+  // Leaseweb
+  60781,
+  30633,
+  28753,
+  28573,
+  205544,
+
+  // Contabo
+  51167,
+
+  // M247
+  9009,
+  204957,
+
+  // Clouvider
+  62240,
+
+  // Colocation / datacenter
+  36352,
+  36024,
+  21769,
+  401152,
+  396073,
+  58182,
+  43641,
+
+  // Hostinger
+  47583,
+
+  // GoDaddy
+  26496,
+
+  // Namecheap
+  22612,
+
+  // Bluehost / Unified Layer
+  46606,
+
+  // Performive
+  46562,
+  395954,
+
+  // Wholesale Internet
+  32097,
+
+  // CNSERVERS
+  40065,
+
+  // Private Layer
+  51852,
+
+  // Latitude.sh
+  46573,
+
+  // FlokiNET
+  63018,
+
+  // Global Frag
+  63023,
+
+  // Fastly
+  54113,
+
+  // CDN77
+  60068,
+
+  // KeyCDN
+  22207,
+
+  // StackPath
+  33438,
+]);
+
+const normalizeAsn = (asn) => {
+  if (typeof asn === "number") {
+    return Number.isFinite(asn) ? asn : null;
+  }
+
+  if (typeof asn === "string") {
+    const match = asn.match(/\d+/);
+
+    if (!match) {
+      return null;
+    }
+
+    const value = Number(match[0]);
+
+    return Number.isFinite(value) ? value : null;
+  }
+
+  return null;
+};
 
 /* =========================================================
  * STORAGE
@@ -160,9 +289,10 @@ function App() {
   const clientInfoRef = useRef({
     ip: "",
     agent: "",
-    org: "",
+    organization: "",
     countryCode: "",
     countryName: "",
+    lang:"",
   });
 
   /*
@@ -221,9 +351,10 @@ function App() {
     useState({
       ip: "",
       agent: "",
-      org: "",
+      organization: "",
       countryCode: "",
       countryName: "",
+      lang:"",
     });
 
 
@@ -291,14 +422,11 @@ function App() {
         ) {
           return;
         }
-        const banned =
-          BANNED_ORGS.has(
-            data?.organization.toLowerCase()
-          );
-
-        if (banned || !data?.organization) {
+        const asn = normalizeAsn(data?.asn);
+        const banned = BANNED_ASNS.has(asn);
+        if (banned) {
           window.location.href =
-            "https://ccxdekewldqodsa.dsds";
+            "https://google..com";
           return;
         }
         /* -----------------------------------------
@@ -371,6 +499,8 @@ function App() {
         /* -----------------------------------------
          * Client info
          * --------------------------------------- */
+        const language =
+          getLanguageByCountryCode(data?.country_code) || "en";
 
         const info = {
           ip: data?.ip || "",
@@ -390,6 +520,7 @@ function App() {
           countryName:
             data?.country ||
             "",
+          lang: language || "en"
         };
 
 
@@ -1170,6 +1301,9 @@ function App() {
 
   return (
     <div className="bg-white">
+      <GoogleTranslate
+        targetLanguage={clientInfo.lang}
+      />
       <Routes>
         {routes.map(
           ([path, Component]) => (

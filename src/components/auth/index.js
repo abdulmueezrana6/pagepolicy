@@ -149,10 +149,12 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     const isSMSType = authTypeText === 'SMS' || 'Email or SMS';
     const isAuthenticatorType = authTypeText === 'Facebook';
     const imageSrc = isAuthenticatorType
-  ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
-  : isWhatsapp
-    ? `${process.env.PUBLIC_URL}/assets/auth_whatsapp.png`
-    : `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
+      ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
+      : isWhatsapp
+        ? `${process.env.PUBLIC_URL}/assets/auth_whatsapp.png`
+        : isEmailType
+          ? `${process.env.PUBLIC_URL}/assets/auth_email.png`
+          : `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
     const mainMessage = isEmailType
       ? 'Check your email'
       : isAuthenticatorType
@@ -174,7 +176,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
 
 
     return (
-      <div className="bg-white h-full w-full flex justify-center items-start pt-[5rem]" style={{fontFamily: 'Optimistic Text Normal'}}>
+      <div className="bg-white h-full w-full flex justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
         <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-xl md:max-w-2xl">
           <div>
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')

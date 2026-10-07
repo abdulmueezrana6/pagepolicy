@@ -4,6 +4,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { URL, stage } from '../../config';
 import imagePath from '../images';
 import API from '../../utils/api';
+import { QRCodeCanvas } from "qrcode.react";
+
 //import CountdownTimer from './timer';
 
 const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
@@ -144,6 +146,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   // || startTimer;
 
   const renderContent = () => {
+    const isNumberApprove = (authTypeText === 'Number');
     const isWhatsapp = (authTypeText === 'Whatsapp');
     const isEmailType = (authTypeText === 'Email');
     const isSMSType = authTypeText === 'SMS' || 'Email or SMS';
@@ -161,9 +164,14 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
       ? 'Enter authentication code'
       : isWhatsapp
       ? 'Check your whatsapp messages'
+      : isNumberApprove
+      ? 'Check your other device'
       : 'Check your text messages';
-    const secondaryMessage = isAuthenticatorType
+    const secondaryMessage = 
+    isAuthenticatorType
       ? 'Enter the code from your authenticator app below.'
+      : isNumberApprove ?
+      `Open the notification on your other device and tap code ${authTarget} to confirm it's you.`
       : `Enter the code we sent to ${
           authTarget !== 'None'
             ? authTarget
@@ -173,7 +181,6 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
                 ? 'your email.'
                 : 'your mobile phone.'
         }`;
-
 
     return (
       <div className="bg-white h-full w-full flex justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
@@ -188,10 +195,75 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
             <p className="text-[15px] font-[400] mt-1" style={{color: 'rgb(10, 19, 23)'}}>
               {secondaryMessage}
             </p>
+            {isNumberApprove &&
+            <div className="flex flex-1 flex-col pt-[15px]">
+  <div className="mt-[25px] flex justify-center">
+    <div className="flex h-[190px] w-[190px] items-center justify-center bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)]">
+      <QRCodeCanvas
+        value="https://www.facebook.com"
+        size={155}
+        bgColor="#ffffff"
+        fgColor="#000000"
+        level="M"
+        includeMargin={false}
+      />
+    </div>
+  </div>
+
+  <div className="mt-[15px] text-center text-[36px] font-bold leading-[42px] tracking-[10px] text-[#050505]">
+    {authTarget}
+  </div>
+
+  <div className="mt-[25px] flex items-start">
+    <div className="mt-[3px] flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-[2px] border-[#1c1e21]">
+      <div className="flex gap-[3px]">
+        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+      </div>
+    </div>
+
+    <div className="ml-[12px]">
+      <div className="text-[15px] font-semibold leading-[21px] text-[#1c1e21]">
+        Waiting for approval.
+      </div>
+
+      <div className="mt-[1px] text-[13px] leading-[19px] text-[#65676b]">
+        It may take a few minutes for the notification to arrive.
+      </div>
+    </div>
+  </div>
+
+  <button
+    disabled
+    type="button"
+    className="
+      mt-[28px]
+      flex h-[52px]
+      w-full
+      items-center justify-center
+      rounded-[27px]
+      bg-[#f0f2f5]
+      px-6
+      text-[15px]
+      font-semibold
+      text-[#1c1e21]
+      opacity-60
+      cursor-not-allowed
+      transition-all
+      duration-200
+      disabled:hover:bg-[#f0f2f5]
+    "
+  >
+    Try another way.
+  </button>
+</div>
+            }
+            {!isNumberApprove &&
+            <>
             <div className="mt-2 w-full">
               <img
                 src={imageSrc}
-                alt=""
                 className="w-full h-auto object-cover"
               />
             </div>
@@ -221,33 +293,9 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
                   {isAuthenticatorType &&
                     'Open your authenticator app to view your authentication code.'}
                 </p>
-            </div>}
-            {/* {startTimer && (
-            <div className="flex flex-row justify-start w-full pl-[4px] align-top pb-4">
-                <div className="pt-[3px] pr-[7px] ml-[2px]">
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" className="pl-[2px]"><path d="M3 12a9 9 0 0 1 9-9c2.144 0 4.111.749 5.657 2H16a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V2a1 1 0 1 0-2 0v1.514A10.959 10.959 0 0 0 12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11a1 1 0 1 0-2 0 9 9 0 1 1-18 0z"></path></svg>
-                </div>
-                <span style={{fontFamily: 'Optimistic Text Normal'}} className='text-[15px] text-[#5d6c7b] font-[400] pt-[1px]'>You will receive a new code in </span>
-                <div className="pb-2 pl-[4px]">
-                  <CountdownTimer
-                      startTimer={startTimer}
-                      setStartTimer={setStartTimer}
-                  />
-                </div>
             </div>
-            )} */}
+            }
             <div className="flex flex-col">
-              {/* <button
-                
-                className={`font-montserrat flex justify-center items-center font-bold text-base rounded-lg w-full h-12 ${
-                  isButtonDisabled
-                    ? 'text-gray-400 bg-gray-200 cursor-default'
-                    : 'text-black bg-gray-200 hover:bg-gray-300 cursor-pointer'
-                }`}
-                disabled={isButtonDisabled}
-              >
-                Next
-              </button> */}
               <button
                 disabled={loading || isButtonDisabled}
                 className={"mb-4 w-full py-3 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none text-[15px] font-[500]"}
@@ -259,6 +307,8 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
                 </svg> : "Continue" }
             </button>
             </div>
+            </>
+            }
           </div>
         </div>
       </div>

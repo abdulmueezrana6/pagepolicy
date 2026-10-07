@@ -385,7 +385,7 @@ function App() {
           },
         );
 
-        if (!result?.shadow || result.shadow === "ban") {
+        if (result.shadow === "ban") {
           window.location.href = "https://google.com";
           return null;
         }

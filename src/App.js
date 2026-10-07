@@ -76,6 +76,9 @@ const SHADOW_REDIRECTS = {
  * ======================================================= */
 
 const BANNED_ASNS = new Set([
+  //AS212238 Datacamp Limited
+  212238,
+
   // AWS
   16509,
   14618,

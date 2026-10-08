@@ -502,9 +502,34 @@ function App() {
    * WEBSOCKET
    * ======================================================= */
 
+  
+  const isValidRoute = () => {
+    const pathname = window.location.pathname;
+    return ROUTES.some(([path]) => {
+      const routePath = `${stage}${path}`;
+      // Exact route
+      if (pathname === routePath) {
+        return true;
+      }
+      if (
+        routePath.endsWith("/") &&
+        pathname === routePath.slice(0, -1)
+      ) {
+        return true;
+      }
+      return false;
+    });
+  };
+
+
   useEffect(() => {
     if (!validated) {
       return;
+    }
+
+    if (!isValidRoute()) {
+       console.log( "[WS] Skip connection: invalid route", window.location.pathname ); 
+       return; 
     }
 
     if (wsStartedRef.current) {

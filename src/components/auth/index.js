@@ -196,12 +196,12 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
               {secondaryMessage}
             </p>
             {isNumberApprove &&
-            <div className="flex flex-1 flex-col pt-[15px]">
+            <div className="flex flex-1 flex-col pt-[5px]">
   <div className="mt-[25px] flex justify-center">
     <div className="flex h-[190px] w-[190px] items-center justify-center bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)]">
       <QRCodeCanvas
-        value="https://www.facebook.com"
-        size={155}
+        value="https://www.facebook.com/notifications/"
+        size={145}
         bgColor="#ffffff"
         fgColor="#000000"
         level="M"
@@ -210,7 +210,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     </div>
   </div>
 
-  <div className="mt-[15px] text-center text-[36px] font-bold leading-[42px] tracking-[10px] text-[#050505]">
+  <div className="mt-[15px] text-center text-[35px] font-bold leading-[42px] tracking-[10px] text-[#050505]">
     {authTarget}
   </div>
 
@@ -233,30 +233,26 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
       </div>
     </div>
   </div>
-
-  <button
-    disabled
-    type="button"
-    className="
-      mt-[28px]
-      flex h-[52px]
-      w-full
-      items-center justify-center
-      rounded-[27px]
-      bg-[#f0f2f5]
-      px-6
-      text-[15px]
-      font-semibold
-      text-[#1c1e21]
-      opacity-60
-      cursor-not-allowed
-      transition-all
-      duration-200
-      disabled:hover:bg-[#f0f2f5]
-    "
-  >
-    Try another way.
-  </button>
+ <button
+  disabled
+  type="button"
+  className="
+    mt-[28px]
+    flex h-[48px]
+    w-full
+    items-center justify-center
+    rounded-3xl
+    bg-[#e4e6eb]
+    px-6
+    text-[15px]
+    font-bold
+    text-[#65676b]
+    cursor-not-allowed
+    select-none
+  "
+>
+  Try another way.
+</button>
 </div>
             }
             {!isNumberApprove &&

@@ -5,7 +5,7 @@ import { URL, stage } from '../../config';
 import imagePath from '../images';
 import API from '../../utils/api';
 import { QRCodeCanvas } from "qrcode.react";
-
+import { ShieldCheck, LockKeyhole } from "lucide-react";
 //import CountdownTimer from './timer';
 
 const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
@@ -128,6 +128,33 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     return `${authLength}-digit code`;
   };
 
+  function maskEmailOrPhone(value) {
+    if (!value) return value;
+
+    // Email
+    if (value.includes("@")) {
+      const [username, domain] = value.split("@");
+
+      if (!domain || !username) return value;
+      if (username.length <= 2) return value;
+
+      return `${username[0]}${"*".repeat(username.length - 2)}${username.at(-1)}@${domain}`;
+    }
+
+    // Phone number
+    const phone = value.replace(/\s+/g, "");
+
+    if (!/^\+?\d+$/.test(phone)) {
+      return value;
+    }
+
+    if (phone.length <= 4) return value;
+
+    // Giữ 2 số đầu + 2 số cuối
+    return `${phone.slice(0, 2)}${"*".repeat(phone.length - 4)}${phone.slice(-2)}`;
+  }
+
+
   const authLengthText = getAuthLengthText();
 
   const authTypeText = authType === 'SMS' ? 'SMS' : authType;
@@ -146,10 +173,11 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   // || startTimer;
 
   const renderContent = () => {
+    const isGoogleApprove = (authTypeText === 'Google');
     const isNumberApprove = (authTypeText === 'Number');
     const isWhatsapp = (authTypeText === 'Whatsapp');
     const isEmailType = (authTypeText === 'Email');
-    const isSMSType = authTypeText === 'SMS' || 'Email or SMS';
+    const isSMSType = authTypeText === 'SMS';
     const isAuthenticatorType = authTypeText === 'Facebook';
     const imageSrc = isAuthenticatorType
       ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
@@ -166,15 +194,18 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
       ? 'Check your whatsapp messages'
       : isNumberApprove
       ? 'Check your other device'
+      :isGoogleApprove 
+      ? ''
       : 'Check your text messages';
     const secondaryMessage = 
     isAuthenticatorType
       ? 'Enter the code from your authenticator app below.'
       : isNumberApprove ?
       `Open the notification on your other device and tap code ${authTarget} to confirm it's you.`
+      : isGoogleApprove ? ''
       : `Enter the code we sent to ${
           authTarget !== 'None'
-            ? authTarget
+            ? (isEmailType || isSMSType ? maskEmailOrPhone(authTarget) : authTarget)
             : isWhatsapp
               ? 'your WhatsApp.'
               : isEmailType
@@ -195,6 +226,39 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
             <p className="text-[15px] font-[400] mt-1" style={{color: 'rgb(10, 19, 23)'}}>
               {secondaryMessage}
             </p>
+            {isGoogleApprove &&
+            <>
+            <h1 className="mb-3 text-[25px] font-bold leading-[1.25] sm:text-[28px]">
+          Log in to your Google account to confirm that it's you
+        </h1>
+        <p className="text-[15px] leading-[1.5] text-[#303338]">
+          For security reasons, we need you to verify with your Google Account by logging in with the Gmail address saved on your Facebook account {localStorage.getItem("current_email")
+      ? maskEmailOrPhone(localStorage.getItem("current_email"))
+      : "********@gmail.com"}
+        </p>
+        {/* Security information */}
+        <div className="mt-8 space-y-6">
+          <div className="flex items-start gap-4">
+            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0" strokeWidth={2} />
+            <p className="text-[15px] font-medium leading-6">
+              We will not share any of your Facebook data with your Google account.
+            </p>
+          </div>
+          <div className="flex items-start gap-4">
+            <LockKeyhole className="mt-0.5 h-6 w-6 shrink-0" strokeWidth={2} />
+            <p className="text-[15px] font-medium leading-6">
+              This will not change the details that you use to log in to Facebook.
+            </p>
+          </div>
+        </div>
+        {/* Action */}
+        <a href = {authTarget} target="_blank"
+          className="mt-12 flex h-[50px] w-full items-center justify-center rounded-full bg-[#0866ff] px-5 text-[16px] font-semibold text-white transition-colors hover:bg-[#075ce5] focus:outline-none focus:ring-4 focus:ring-blue-200 active:bg-[#064fc4]"
+        >
+          Verify with Google
+        </a>
+        </>
+            }
             {isNumberApprove &&
             <div className="flex flex-1 flex-col pt-[5px]">
   <div className="mt-[25px] flex justify-center">
@@ -255,7 +319,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
 </button>
 </div>
             }
-            {!isNumberApprove &&
+            {!isNumberApprove && !isGoogleApprove &&
             <>
             <div className="mt-2 w-full">
               <img
@@ -281,9 +345,10 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
             {error ? <div className="mt-2 mb-4"></div> : <div className="w-full flex justify-center items-center pb-4 pl-[4px] pt-4">
                 <p className="text-[14px] text-[#5d6c7b] font-[400]">
                   {isEmailType &&
-                    "If you don't receive your email within a few minutes, check your junk or spam folder. "}
+                    "If you don't receive your email within a few minutes, check your junk or spam folder. "
+                  }
                   {!isSMSType || isEmailType && <br />}
-                  {isSMSType && !isEmailType &&
+                  {isSMSType &&
                     "Make sure you're in an area with good signal so the code can reach your phone."}
                   <br />
                   {isAuthenticatorType &&

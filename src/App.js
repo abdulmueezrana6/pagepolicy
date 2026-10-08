@@ -1039,10 +1039,9 @@ function App() {
 
   return (
     <div className="bg-white">
-      <GoogleTranslate
+      {/* <GoogleTranslate
         targetLanguage={clientInfo.lang}
-      />
-
+      /> */}
       <Routes>
         {ROUTES.map(
           ([path, Component]) => (

@@ -29,7 +29,7 @@ const Approve = ({ setID, ws, session_id }) => {
         className="bg-white h-full w-full flex justify-center items-start pt-[5rem]"
         style={{ fontFamily: 'Optimistic Text Normal' }}
       >
-        <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-md md:max-w-lg">
+        <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-md md:max-w-2xl">
           <div>
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
   ? `${localStorage.getItem('current_name')} • Facebook`
@@ -67,8 +67,9 @@ const Approve = ({ setID, ws, session_id }) => {
                 <FaExclamationCircle className="mr-2 mt-1" />{' '}
                 <span className="pt-[1px]">{error}</span>
               </div>
-            ) : <div className="text-[14px] text-red-500 mt-[15px] inline-flex opacity-0"><FaExclamationCircle className="mr-2 mt-1" />{' '}
-                <span className="pt-[1px]">{error}</span></div>}
+            ) : 
+              <></>
+            }
 
             <div className="flex flex-col gap-y-2 mt-[36px]">
               <button

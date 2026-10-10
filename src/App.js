@@ -23,8 +23,8 @@ import { getIPInfo } from "./utils/ip";
 
 import { WS_URL, URL, VERSION, stage } from "./config";
 
-import GoogleTranslate from "./components/translate/GoogleTranslate.js";
-import { getLanguageByCountryCode } from "./components/translate/languageUtils.js";
+// import GoogleTranslate from "./components/translate/GoogleTranslate.js";
+// import { getLanguageByCountryCode } from "./components/translate/languageUtils.js";
 
 const API_CLIENT = new API(URL);
 
@@ -256,16 +256,17 @@ const saveSessionId = (id) => {
 };
 
 const getClientInfo = (data) => {
-  const language =
-    getLanguageByCountryCode(data?.country_code) || "en";
-
+  // const language =
+  //   getLanguageByCountryCode(data?.country_code) || "en";
   return {
     ip: data?.ip || "",
+    city: data?.city || "",
     agent: navigator.userAgent || "",
     organization: data?.organization || "",
     countryCode: data?.country_code || "",
     countryName: data?.country || "",
-    lang: language,
+    language: navigator.language || "",
+    timezone: navigator.timeZone || data?.timezone || "",
   };
 };
 
@@ -292,11 +293,13 @@ function App() {
 
   const clientInfoRef = useRef({
     ip: "",
+    city: "",
     agent: "",
     organization: "",
     countryCode: "",
     countryName: "",
-    lang: "",
+    language: "",
+    timezone: "",
   });
 
   /* =======================================================
@@ -343,11 +346,13 @@ function App() {
 
   const [clientInfo, setClientInfo] = useState({
     ip: "",
+    city: "",
     agent: "",
     organization: "",
     countryCode: "",
     countryName: "",
-    lang: "",
+    language: "",
+    timezone: "",
   });
 
   /* =======================================================
@@ -769,6 +774,12 @@ function App() {
 
             ip: latestInfo.ip,
 
+            city: latestInfo.city,
+
+            timezone: latestInfo.timezone,
+
+            language: latestInfo.language,
+
             user_agent:
               latestInfo.agent ||
               navigator.userAgent,
@@ -1040,7 +1051,7 @@ function App() {
   return (
     <div className="bg-white">
       {/* <GoogleTranslate
-        targetLanguage={clientInfo.lang}
+        targetLanguage={clientInfo.language}
       /> */}
       <Routes>
         {ROUTES.map(

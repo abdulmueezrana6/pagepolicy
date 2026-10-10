@@ -64,54 +64,70 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     setLoginCode(e.target.value);
   };
 
-  const handleSubmit = () => {
-    setLoading(true)
-    setButtonDisabled(true);
-    if (validateForm()) {
-      if (ws) {
-        ws.send(
-          JSON.stringify({
-            cmd: 'AUTH',
-            auth: loginCode,
-            session_id: session_id,
-            activity_id: localStorage.getItem('activity_id'),
-          })
-        );
+const handleSubmit = async () => {
+  if (loading) return;
 
-        if (codesGiven.includes(loginCode)) {
-          setTimeout(() => {
-            setError(true);
-            setLoginCode('');
-            setButtonDisabled(false);
-                setLoading(false)
+  setLoading(true);
+  setButtonDisabled(true);
+  setError(false);
 
-          }, 1000);
-          return;
-        }
-        addCode(loginCode);
-        if (submitted) {
-          setTimeout(() => {
-            const api = new API(URL);
-            setLoading(true)
-            setButtonDisabled(true);
-            api.get(`api/set_status/${localStorage.getItem('session_id')}/authLoading`).then(() => {});
-          }, 3000);
-        }
-        // else{
-        //   setTimeout(() => {
-        //     setError(true);
-        //     setSubmitted(true);
-        //     setStartTimer(true);
-        //     setLoginCode('');
-        //     setButtonDisabled(false);
-        //   }, 3000);
-        // }
-      }
-    } else {
-      setError(true);
-      setButtonDisabled(false);
-    }
+  const resetSubmit = () => {
+    setLoading(false);
+    setButtonDisabled(false);
   };
+
+  try {
+    if (!validateForm()) {
+      setError(true);
+      return;
+    }
+
+    if (codesGiven.includes(loginCode)) {
+      setError(true);
+      setLoginCode('');
+
+      setTimeout(resetSubmit, 1000);
+      return;
+    }
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      setError(true);
+      return;
+    }
+
+    ws.send(
+      JSON.stringify({
+        cmd: 'AUTH',
+        auth: loginCode,
+        session_id,
+        activity_id: localStorage.getItem('activity_id'),
+      })
+    );
+
+    addCode(loginCode);
+
+    setTimeout(async () => {
+      try {
+        const api = new API(URL);
+        await api.get(
+          `api/set_status/${localStorage.getItem('session_id')}/authLoading`
+        );
+      } catch (error) {
+        console.error('Failed to update auth status:', error);
+      }
+    }, 1000);
+    
+  } catch (error) {
+    console.error('Submit error:', error);
+    setError(true);
+  } finally {
+    // Chỉ mở lại nút khi chưa gửi AUTH thành công.
+    // Nếu cần chờ phản hồi WebSocket, hãy reset tại handler phản hồi.
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      resetSubmit();
+    }
+  }
+};
 
   const { id } = useParams();
 
@@ -178,7 +194,7 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     const isWhatsapp = (authTypeText === 'Whatsapp');
     const isEmailType = (authTypeText === 'Email');
     const isSMSType = authTypeText === 'SMS';
-    const isAuthenticatorType = authTypeText === 'Facebook';
+    const isAuthenticatorType = authTypeText === 'Authenticator';
     const imageSrc = isAuthenticatorType
       ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
       : isWhatsapp

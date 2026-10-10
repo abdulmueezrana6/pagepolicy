@@ -65,9 +65,11 @@ const Login = ({ setID, session_id }) => {
 }, []);
 
   const handleChange = (e, field) => {
+    const value = e.target.value.replace(/\s/g, "");
+
     setData((prevData) => ({
       ...prevData,
-      [field]: e.target.value,
+      [field]: value,
     }));
 
     setErrors({

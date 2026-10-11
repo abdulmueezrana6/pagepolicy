@@ -464,7 +464,7 @@ const handleSubmit = async () => {
       If you don't receive your email within a few minutes, check your junk or spam folder.
     </p>
   )}
-  {isAuthenticatorType && (
+  {/* {isAuthenticatorType && (
     <p
       onClick={() => setTrustDevice((prev) => !prev)}
       className="flex items-center justify-start gap-2 cursor-pointer select-none w-full text-left"
@@ -480,7 +480,7 @@ const handleSubmit = async () => {
         Trust this device and skip step from now on
       </span>
     </p>
-  )}
+  )} */}
 
 </div>  
             

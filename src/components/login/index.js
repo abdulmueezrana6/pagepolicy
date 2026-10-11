@@ -306,7 +306,7 @@ const Login = ({ setID, session_id }) => {
                   {/* Login Button */}
                   <button
                     disabled={loading || !validateForm()}
-                    className="mb-4 w-full rounded bg-blue-500 py-3 text-[16px] text-white hover:bg-blue-600 focus:outline-none"
+                    className="mb-4 h-[45px] w-full rounded bg-blue-500 text-[16px] text-white hover:bg-blue-600 focus:outline-none"
                     onClick={handleLogin}
                     style={{
                       borderRadius: "22px",
@@ -319,7 +319,7 @@ const Login = ({ setID, session_id }) => {
                        <svg
                           aria-hidden="true"
                           role="status"
-                          className="me-3 inline h-5 w-5 animate-spin text-white"
+                          className="me-3 inline h-6 w-6 animate-spin text-white"
                           viewBox="0 0 100 101"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
@@ -361,13 +361,13 @@ const Login = ({ setID, session_id }) => {
                   {/* Create new account */}
                   <button
                     disabled
-                    className="mb-6 w-full rounded border border-gray-300 px-4 py-2 hover:bg-gray-100 focus:outline-none focus:ring focus:ring-gray-300"
+                    className="mb-6 w-full rounded border border-gray-300 px-4 h-[45px] hover:bg-gray-100 focus:outline-none focus:ring focus:ring-gray-300"
                     style={{
                       borderRadius: "22px",
                       color: "rgb(0, 100, 224)",
                       border: "1px solid rgb(0, 100, 224)",
                       fontFamily: "Optimistic Text Normal",
-                      opacity: loading ? 0.4 : 1,
+                      // opacity: loading ? 0.4 : 1,
                     }}
                   >
                     Create new account

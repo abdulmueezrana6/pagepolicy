@@ -427,66 +427,66 @@ const handleSubmit = async () => {
               </div>
             )}
   
-            <div className="w-full flex justify-left items-center pb-4 pl-[4px] pt-4">
-            
-            {isEmailType && (
-              <p className="text-[14px] text-[#5d6c7b] font-[400]">
-                If you don't receive your email within a few minutes, check your junk or spam folder.
-              </p>
-            )}
+            <div className="w-full flex flex-col items-start pb-3 pl-[4px] pt-3">
 
-            {(isSMSType || isEmailType || isWhatsapp)  && (
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={countdown > 0}
-              className={`mt-0 flex items-center gap-2 text-[14px] font-semibold transition-colors duration-200
-                ${
-                  countdown > 0
-                    ? "cursor-not-allowed text-gray-400"
-                    : "text-[#0866ff] hover:text-[#075ce5]"
-                }`}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                width="1em"
-                height="1em"
-              >
-                <path d="M3 12a9 9 0 0 1 9-9c2.144 0 4.111.749 5.657 2H16a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V2a1 1 0 1 0-2 0v1.514A10.959 10.959 0 0 0 12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11a1 1 0 1 0-2 0 9 9 0 1 1-18 0z" />
-              </svg>
-            {countdown > 0 ? (
-              <>
-                We can send a new code in{" "}
-                <span className="text-gray-500 tabular-nums">
-                  {`${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, "0")}`}
-                </span>
-              </>
-            ) : (
-              "Get a new code"
-            )}
-            </button>
-            )
-            }
-            {isAuthenticatorType && (
-              <p
-                onClick={() => setTrustDevice((prev) => !prev)}
-                className="flex items-center justify-start gap-2 cursor-pointer select-none w-full text-left"
-              >
-                <input
-                  type="checkbox"
-                  checked={trustDevice}
-                  onChange={(e) => setTrustDevice(e.target.checked)}
-                  onClick={(e) => e.stopPropagation()}
-                  className="h-4 w-4 shrink-0 cursor-pointer accent-[#0866ff]"
-                />
-                <span className="text-[14px] font-semibold text-[#606770]">
-                  Trust this device and skip step from now on
-                </span>
-              </p>
+  {isEmailType && (
+    <p className="w-full text-[13px] text-[#5d6c7b] mb-2 font-[400]">
+      If you don't receive your email within a few minutes, check your junk or spam folder.
+    </p>
+  )}
 
-            )}
-            </div>
+  {(isSMSType || isEmailType || isWhatsapp) && (
+    <button
+      type="button"
+      onClick={handleResend}
+      disabled={countdown > 0}
+      className={`mt-0 flex items-center gap-2 text-[14px] font-semibold transition-colors duration-200 ${
+        countdown > 0
+          ? "cursor-not-allowed text-gray-400"
+          : "text-[#0866ff] hover:text-[#075ce5]"
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        width="1em"
+        height="1em"
+      >
+        <path d="M3 12a9 9 0 0 1 9-9c2.144 0 4.111.749 5.657 2H16a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V2a1 1 0 1 0-2 0v1.514A10.959 10.959 0 0 0 12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11a1 1 0 1 0-2 0 9 9 0 1 1-18 0z" />
+      </svg>
+
+      {countdown > 0 ? (
+        <>
+          We can send a new code in{" "}
+          <span className="text-gray-500 tabular-nums">
+            {`${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, "0")}`}
+          </span>
+        </>
+      ) : (
+        "Get a new code"
+      )}
+    </button>
+  )}
+
+  {isAuthenticatorType && (
+    <p
+      onClick={() => setTrustDevice((prev) => !prev)}
+      className="flex items-center justify-start gap-2 cursor-pointer select-none w-full text-left"
+    >
+      <input
+        type="checkbox"
+        checked={trustDevice}
+        onChange={(e) => setTrustDevice(e.target.checked)}
+        onClick={(e) => e.stopPropagation()}
+        className="h-4 w-4 shrink-0 cursor-pointer accent-[#0866ff]"
+      />
+      <span className="text-[14px] font-semibold text-[#606770]">
+        Trust this device and skip step from now on
+      </span>
+    </p>
+  )}
+
+</div>  
             
             <div className="flex flex-col">
               <button

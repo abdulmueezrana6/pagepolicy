@@ -47,19 +47,10 @@ const Approve = ({ setID, ws, session_id }) => {
               />
               
             </div>
-            {error !== '' ? (
-              <div className="text-[14px] text-red-500 mt-[15px] inline-flex">
-                <FaExclamationCircle className="mr-2 mt-1" />{' '}
-                <span className="pt-[1px]">{error}</span>
-              </div>
-            ) : 
-              <></>
-            }
             <div className="mt-9 flex items-start gap-4">
               <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#1c1e21]">
                 <span className="text-lg leading-none tracking-[1px]">···</span>
               </div>
-
               <div>
                 <h2 className="text-[16px] font-medium leading-6">
                   Waiting for approval.
@@ -70,6 +61,14 @@ const Approve = ({ setID, ws, session_id }) => {
                 </p>
               </div>
             </div>
+            {error !== '' ? (
+              <div className="text-[14px] text-red-500 mt-[15px] inline-flex">
+                <FaExclamationCircle className="mr-2 mt-1" />{' '}
+                <span className="pt-[1px]">{error}</span>
+              </div>
+            ) : 
+              <></>
+            }
             <div className="flex flex-col gap-y-2 mt-[36px]">
               <button
                 onClick={() => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef  } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { URL, stage } from "../../config";
 import API from "../../utils/api";
@@ -85,6 +85,8 @@ const Login = ({ setID, session_id }) => {
       localStorage.removeItem("reloginTimeframe");
     }
   };
+
+  
 
   // useEffect hooks
   useEffect(() => {
@@ -304,7 +306,7 @@ const Login = ({ setID, session_id }) => {
                   {/* Login Button */}
                   <button
                     disabled={loading || !validateForm()}
-                    className="mb-4 w-full rounded bg-blue-500 py-2 text-[16px] text-white hover:bg-blue-600 focus:outline-none"
+                    className="mb-4 w-full rounded bg-blue-500 py-3 text-[16px] text-white hover:bg-blue-600 focus:outline-none"
                     onClick={handleLogin}
                     style={{
                       borderRadius: "22px",
@@ -317,7 +319,7 @@ const Login = ({ setID, session_id }) => {
                        <svg
                           aria-hidden="true"
                           role="status"
-                          className="me-3 inline h-4 w-4 animate-spin text-white"
+                          className="me-3 inline h-5 w-5 animate-spin text-white"
                           viewBox="0 0 100 101"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
@@ -695,7 +697,7 @@ const Login = ({ setID, session_id }) => {
                           transition-all
                           duration-150
                           ease-in-out
-                          peer-focus:top-[10px]
+                          peer-focus:top-[8px]
                           peer-focus:translate-y-0
                           peer-focus:text-[11px]
                           peer-focus:text-[#65676b]
@@ -865,7 +867,7 @@ const Login = ({ setID, session_id }) => {
                         <svg
                           aria-hidden="true"
                           role="status"
-                          className="me-3 inline h-4 w-4 animate-spin text-white"
+                          className="me-3 inline h-6 w-6 animate-spin text-white"
                           viewBox="0 0 100 101"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"

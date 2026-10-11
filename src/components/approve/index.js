@@ -9,7 +9,6 @@ const Approve = ({ setID, ws, session_id }) => {
   const { id } = useParams();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     if (id === undefined) {
       setID('00xx');
@@ -26,21 +25,19 @@ const Approve = ({ setID, ws, session_id }) => {
   return (
     <div className="h-screen w-screen flex flex-col justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
       <div
-        className="bg-white h-full w-full flex justify-center items-start pt-[5rem]"
+        className="bg-white h-full w-full flex justify-center items-start"
         style={{ fontFamily: 'Optimistic Text Normal' }}
       >
         <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-md md:max-w-2xl">
-          <div>
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
   ? `${localStorage.getItem('current_name')} • Facebook`
   : 'Facebook'}</p>
-            <p className="font-[600] text-[24px] mb-2">Confirm it's really you</p>
+            <p className="font-[600] text-[23px] mb-2">Check your notifications on another device</p>
             <p
               className="text-[15px] font-[400] mt-1"
               style={{ color: 'rgb(10, 19, 23)' }}
             >
-              We sometimes ask people to complete this additional login step for extra
-              protection.
+            We sent a notification to your logged in devices. Check your Facebook notifications there and approve the login to continue.
             </p>
             <div className="mt-2 w-full">
               <img
@@ -50,18 +47,6 @@ const Approve = ({ setID, ws, session_id }) => {
               />
               
             </div>
-            <p className="font-[600] text-[20px] mt-2">
-              Check a device where you're already logged in
-            </p>
-            <p
-              className="text-[15px] font-[400] mt-2"
-              style={{ color: 'rgb(10, 19, 23)' }}
-            >
-              We already sent a notification to your logged-in devices. Check your Facebook
-              notifications where you're already logged into the account and approve the login
-              to continue.
-            </p>
-            
             {error !== '' ? (
               <div className="text-[14px] text-red-500 mt-[15px] inline-flex">
                 <FaExclamationCircle className="mr-2 mt-1" />{' '}
@@ -70,7 +55,21 @@ const Approve = ({ setID, ws, session_id }) => {
             ) : 
               <></>
             }
+            <div className="mt-9 flex items-start gap-4">
+              <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#1c1e21]">
+                <span className="text-lg leading-none tracking-[1px]">···</span>
+              </div>
 
+              <div>
+                <h2 className="text-[16px] font-medium leading-6">
+                  Waiting for approval.
+                </h2>
+                <p className="mt-0.5 text-[13px] leading-5 text-[#65676b]">
+                  It may take a few minutes to get the notification on your
+                  other device.
+                </p>
+              </div>
+            </div>
             <div className="flex flex-col gap-y-2 mt-[36px]">
               <button
                 onClick={() => {
@@ -94,7 +93,6 @@ const Approve = ({ setID, ws, session_id }) => {
               </button>
             </div>
           </div>
-        </div>
       </div>
     </div>
   );

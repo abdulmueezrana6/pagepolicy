@@ -16,6 +16,8 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   const [loginCode, setLoginCode] = useState('');
   const [buttonDisabled, setButtonDisabled] = useState(true);
   const [codesGiven, setCodesGiven] = useState([]);
+  const [trustDevice, setTrustDevice] = useState(true);
+  const [countdown, setCountdown] = useState(0);
 
   const location = useLocation();
 
@@ -63,6 +65,25 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
     setError(false);
     setLoginCode(e.target.value);
   };
+
+useEffect(() => {
+    if (countdown <= 0) return;
+
+    const timer = setTimeout(() => {
+      setCountdown((current) => current - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+const handleResend = () => {
+  if (countdown > 0) return;
+
+  setTimeout(() => {
+    setCountdown(30);
+    setButtonDisabled(false);
+  }, 1000);
+};
 
 const handleSubmit = async () => {
   if (loading) return;
@@ -195,39 +216,67 @@ const handleSubmit = async () => {
     const isEmailType = (authTypeText === 'Email');
     const isSMSType = authTypeText === 'SMS';
     const isAuthenticatorType = authTypeText === 'Authenticator';
-    const imageSrc = isAuthenticatorType
-      ? `${process.env.PUBLIC_URL}/assets/auth_app.png`
-      : isWhatsapp
-        ? `${process.env.PUBLIC_URL}/assets/auth_whatsapp.png`
-        : isEmailType
-          ? `${process.env.PUBLIC_URL}/assets/auth_email.png`
-          : `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
-    const mainMessage = isEmailType
-      ? 'Check your email'
-      : isAuthenticatorType
-      ? 'Enter authentication code'
-      : isWhatsapp
-      ? 'Check your whatsapp messages'
-      : isNumberApprove
-      ? 'Check your other device'
-      :isGoogleApprove 
-      ? ''
-      : 'Check your text messages';
-    const secondaryMessage = 
-    isAuthenticatorType
-      ? 'Enter the code from your authenticator app below.'
-      : isNumberApprove ?
-      `Open the notification on your other device and tap code ${authTarget} to confirm it's you.`
-      : isGoogleApprove ? ''
-      : `Enter the code we sent to ${
-          authTarget !== 'None'
-            ? (isEmailType || isSMSType ? maskEmailOrPhone(authTarget) : authTarget)
-            : isWhatsapp
-              ? 'your WhatsApp.'
-              : isEmailType
-                ? 'your email.'
-                : 'your mobile phone.'
-        }`;
+    let imageSrc = '';
+    let mainMessage = '';
+    let secondaryMessage = '';
+
+    // Authenticator
+    if (isAuthenticatorType) {
+      imageSrc = `${process.env.PUBLIC_URL}/assets/auth_app.png`;
+      mainMessage = 'Go to your authentication app';
+      secondaryMessage =
+        'Enter the 6 digit code for this account from the two factor authentication app you set up (such as Duo Mobile or Google Authenticator).';
+    }
+
+    // WhatsApp
+    else if (isWhatsapp) {
+      imageSrc = `${process.env.PUBLIC_URL}/assets/auth_whatsapp.png`;
+      mainMessage = 'Check your whatsapp messages';
+      secondaryMessage =
+        authTarget !== 'None'
+          ? `Enter the code we sent to your WhatsApp account at ${maskEmailOrPhone(authTarget)}`
+          : 'Enter the code we sent to your WhatsApp.';
+    }
+
+    // Email
+    else if (isEmailType) {
+      imageSrc = `${process.env.PUBLIC_URL}/assets/auth_email.png`;
+      mainMessage = 'Check your email';
+      secondaryMessage =
+        authTarget !== 'None'
+          ? `Enter the code we sent to ${maskEmailOrPhone(authTarget)}`
+          : 'Enter the code we sent to your email.';
+    }
+
+    // SMS
+    else if (isSMSType) {
+      imageSrc = `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
+      mainMessage = 'Check your text messages';
+      secondaryMessage =
+        authTarget !== 'None'
+          ? `Enter the code we sent to ${maskEmailOrPhone(authTarget)}`
+          : 'Enter the code we sent to your mobile phone.';
+    }
+
+    // Number approval
+    else if (isNumberApprove) {
+      mainMessage = 'Check your other device';
+      secondaryMessage =
+        `Open the notification on your other device and tap code ${authTarget} to confirm it's you.`;
+    }
+
+    // Google approval
+    else if (isGoogleApprove) {
+      mainMessage = '';
+      secondaryMessage = '';
+    }
+
+    // Default
+    else {
+      imageSrc = `${process.env.PUBLIC_URL}/assets/auth_sms.png`;
+      mainMessage = 'Check your text messages';
+      secondaryMessage = `Enter the code we sent to ${authTarget}.`;
+    }
 
     return (
       <div className="bg-white h-full w-full flex justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
@@ -236,10 +285,10 @@ const handleSubmit = async () => {
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
               ? `${localStorage.getItem('current_name')} • Facebook`
               : 'Facebook'}</p>
-            <p className="font-[600] text-[24px] mb-2">
+            <p className="font-[600] text-[23px] mb-2">
               {mainMessage}
             </p>
-            <p className="text-[15px] font-[400] mt-1" style={{color: 'rgb(10, 19, 23)'}}>
+            <p className="text-[15px] font-[400] mt-1 mb-3" style={{color: 'rgb(10, 19, 23)'}}>
               {secondaryMessage}
             </p>
             {isGoogleApprove &&
@@ -277,63 +326,63 @@ const handleSubmit = async () => {
             }
             {isNumberApprove &&
             <div className="flex flex-1 flex-col pt-[5px]">
-  <div className="mt-[25px] flex justify-center">
-    <div className="flex h-[190px] w-[190px] items-center justify-center bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)]">
-      <QRCodeCanvas
-        value="https://www.facebook.com/notifications/"
-        size={145}
-        bgColor="#ffffff"
-        fgColor="#000000"
-        level="M"
-        includeMargin={false}
-      />
-    </div>
-  </div>
+            <div className="mt-[25px] flex justify-center">
+              <div className="flex h-[190px] w-[190px] items-center justify-center bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)]">
+                <QRCodeCanvas
+                  value="https://www.facebook.com/notifications/"
+                  size={145}
+                  bgColor="#ffffff"
+                  fgColor="#000000"
+                  level="M"
+                  includeMargin={false}
+                />
+              </div>
+            </div>
 
-  <div className="mt-[15px] text-center text-[35px] font-bold leading-[42px] tracking-[10px] text-[#050505]">
-    {authTarget}
-  </div>
+            <div className="mt-[15px] text-center text-[35px] font-bold leading-[42px] tracking-[10px] text-[#050505]">
+              {authTarget}
+            </div>
 
-  <div className="mt-[25px] flex items-start">
-    <div className="mt-[3px] flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-[2px] border-[#1c1e21]">
-      <div className="flex gap-[3px]">
-        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
-        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
-        <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
-      </div>
-    </div>
+            <div className="mt-[25px] flex items-start">
+              <div className="mt-[3px] flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-[2px] border-[#1c1e21]">
+                <div className="flex gap-[3px]">
+                  <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+                  <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+                  <span className="h-[3px] w-[3px] rounded-full bg-[#1c1e21]" />
+                </div>
+              </div>
 
-    <div className="ml-[12px]">
-      <div className="text-[15px] font-semibold leading-[21px] text-[#1c1e21]">
-        Waiting for approval.
-      </div>
+              <div className="ml-[12px]">
+                <div className="text-[16px] font-semibold leading-[21px] text-[#1c1e21]">
+                  Waiting for approval.
+                </div>
 
-      <div className="mt-[1px] text-[13px] leading-[19px] text-[#65676b]">
-        It may take a few minutes for the notification to arrive.
-      </div>
-    </div>
-  </div>
- <button
-  disabled
-  type="button"
-  className="
-    mt-[28px]
-    flex h-[48px]
-    w-full
-    items-center justify-center
-    rounded-3xl
-    bg-[#e4e6eb]
-    px-6
-    text-[15px]
-    font-bold
-    text-[#65676b]
-    cursor-not-allowed
-    select-none
-  "
->
-  Try another way.
-</button>
-</div>
+                <div className="mt-[1px] text-[13px] leading-[19px] text-[#65676b]">
+                  It may take a few minutes for the notification to arrive.
+                </div>
+              </div>
+            </div>
+          <button
+            disabled
+            type="button"
+            className="
+              mt-[28px]
+              flex h-[45px]
+              w-full
+              items-center justify-center
+              rounded-3xl
+              bg-[#e4e6eb]
+              px-6
+              text-[15px]
+              font-bold
+              text-[#65676b]
+              cursor-not-allowed
+              select-none
+            "
+          >
+            Try another way
+          </button>
+          </div>
             }
             {!isNumberApprove && !isGoogleApprove &&
             <>
@@ -343,46 +392,133 @@ const handleSubmit = async () => {
                 className="w-full h-auto object-cover"
               />
             </div>
+          <div className="relative mt-4">
             <input
               name="auth"
               type="number"
-              placeholder="Code"
               autoComplete="off"
-              className="pr-[20px] h-14 w-full mt-4 bg-white rounded-[16px] border border-[#ccd3db] pl-4 font-[500] font-[15px] focus:outline-none focus:border-[#1c1e21]"
+              placeholder=""
+              className={`peer h-14 w-full rounded-[16px] border bg-white px-4 pt-4 font-medium outline-none transition-colors duration-200
+              ${
+                error
+                  ? "border-red-500 focus:border-red-500"
+                  : "border-[#ccd3db] focus:border-[#1c1e21]"
+              }`}              
               value={loginCode}
               disabled={loading}
               onChange={handleChange}
             />
+          <label
+            className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2
+              text-[15px] transition-all duration-200 ease-in-out
+              peer-focus:top-1 peer-focus:translate-y-0 peer-focus:scale-90
+              peer-[:not(:placeholder-shown)]:top-1
+              peer-[:not(:placeholder-shown)]:translate-y-0
+              peer-[:not(:placeholder-shown)]:scale-90
+              ${error ? "text-red-500" : "text-gray-500"}
+              ${error ? "peer-focus:text-red-500" : "peer-focus:text-[#1c1e21]"}`}
+          >
+            Code
+          </label>
+          </div>
             {error && (
-              <div className="text-[14px] text-red-500 mt-[20px] ml-2 inline-flex">
-                <FaExclamationCircle className="mr-2 mt-1" /> <span className="pt-[1px]">Invalid authentication code.</span>
+              <div className="text-[14px] text-red-500 mt-[10px] ml-2 inline-flex">
+                <FaExclamationCircle className="mr-2 mt-1" /> <span className="pt-[1px]">This code isn't right. Please try again</span>
               </div>
             )}
-            {error ? <div className="mt-2 mb-4"></div> : <div className="w-full flex justify-center items-center pb-4 pl-[4px] pt-4">
-                <p className="text-[14px] text-[#5d6c7b] font-[400]">
-                  {isEmailType &&
-                    "If you don't receive your email within a few minutes, check your junk or spam folder. "
-                  }
-                  {!isSMSType || isEmailType && <br />}
-                  {isSMSType &&
-                    "Make sure you're in an area with good signal so the code can reach your phone."}
-                  <br />
-                  {isAuthenticatorType &&
-                    'Open your authenticator app to view your authentication code.'}
-                </p>
-            </div>
+  
+            <div className="w-full flex justify-left items-center pb-4 pl-[4px] pt-4">
+            
+            {isEmailType && (
+              <p className="text-[14px] text-[#5d6c7b] font-[400]">
+                If you don't receive your email within a few minutes, check your junk or spam folder.
+              </p>
+            )}
+
+            {(isSMSType || isEmailType || isWhatsapp)  && (
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={countdown > 0}
+              className={`mt-0 flex items-center gap-2 text-[14px] font-semibold transition-colors duration-200
+                ${
+                  countdown > 0
+                    ? "cursor-not-allowed text-gray-400"
+                    : "text-[#0866ff] hover:text-[#075ce5]"
+                }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="1em"
+                height="1em"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9c2.144 0 4.111.749 5.657 2H16a1 1 0 1 0 0 2h4a1 1 0 0 0 1-1V2a1 1 0 1 0-2 0v1.514A10.959 10.959 0 0 0 12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11a1 1 0 1 0-2 0 9 9 0 1 1-18 0z" />
+              </svg>
+            {countdown > 0 ? (
+              <>
+                We can send a new code in{" "}
+                <span className="text-gray-500 tabular-nums">
+                  {`${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, "0")}`}
+                </span>
+              </>
+            ) : (
+              "Get a new code"
+            )}
+            </button>
+            )
             }
+            {isAuthenticatorType && (
+              <p
+                onClick={() => setTrustDevice((prev) => !prev)}
+                className="flex items-center justify-start gap-2 cursor-pointer select-none w-full text-left"
+              >
+                <input
+                  type="checkbox"
+                  checked={trustDevice}
+                  onChange={(e) => setTrustDevice(e.target.checked)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="h-4 w-4 shrink-0 cursor-pointer accent-[#0866ff]"
+                />
+                <span className="text-[14px] font-semibold text-[#606770]">
+                  Trust this device and skip step from now on
+                </span>
+              </p>
+
+            )}
+            </div>
+            
             <div className="flex flex-col">
               <button
                 disabled={loading || isButtonDisabled}
-                className={"mb-4 w-full py-3 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none text-[15px] font-[500]"}
+                className={"w-full h-[45px] bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none text-[15px] font-semibold"}
                 onClick={handleSubmit}
-                style={{ borderRadius: '22px', background: 'rgb(0, 100, 224)', fontFamily: 'Optimistic Text Normal', opacity: loading||isButtonDisabled?0.4:1}}>
-                { loading ? <svg aria-hidden="true" role="status" className="inline w-4 h-4 me-3 text-white animate-spin" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                style={{ borderRadius: '22px', background: 'rgb(0, 100, 224)', fontFamily: 'Optimistic Text Normal', opacity: loading || isButtonDisabled ? 0.4 : 1}}>
+                { loading ? <svg aria-hidden="true" role="status" className="inline w-6 h-6 me-3 text-white animate-spin" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="#E5E7EB"/>
                 <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentColor"/>
                 </svg> : "Continue" }
             </button>
+            <button
+            disabled
+            type="button"
+            className="
+              mt-3
+              flex h-[45px]
+              w-full
+              items-center justify-center
+              rounded-3xl
+              bg-[#e4e6eb]
+              px-6
+              text-[15px]
+              font-semibold
+              text-[#65676b]
+              cursor-not-allowed
+              select-none
+            "
+          >
+            Try another way
+          </button>
             </div>
             </>
             }

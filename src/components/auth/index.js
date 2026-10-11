@@ -440,7 +440,7 @@ const handleSubmit = async () => {
       type="button"
       onClick={handleResend}
       disabled={countdown > 0}
-      className={`mt-0 flex items-center gap-2 text-[14px] font-semibold transition-colors duration-200 ${
+      className={`mt-1 flex items-center gap-2 text-[14px] font-semibold transition-colors duration-200 ${
         countdown > 0
           ? "cursor-not-allowed text-gray-400"
           : "text-[#0866ff] hover:text-[#075ce5]"

@@ -81,7 +81,6 @@ const handleResend = () => {
 
   setTimeout(() => {
     setCountdown(30);
-    setButtonDisabled(false);
   }, 1000);
 };
 
@@ -428,13 +427,6 @@ const handleSubmit = async () => {
             )}
   
             <div className="w-full flex flex-col items-start pb-3 pl-[4px] pt-3">
-
-  {isEmailType && (
-    <p className="w-full text-[13px] text-[#5d6c7b] mb-2 font-[400]">
-      If you don't receive your email within a few minutes, check your junk or spam folder.
-    </p>
-  )}
-
   {(isSMSType || isEmailType || isWhatsapp) && (
     <button
       type="button"
@@ -467,7 +459,11 @@ const handleSubmit = async () => {
       )}
     </button>
   )}
-
+  {isEmailType && (
+    <p className="w-full text-[13px] text-[#5d6c7b] mb-2 font-[400]">
+      If you don't receive your email within a few minutes, check your junk or spam folder.
+    </p>
+  )}
   {isAuthenticatorType && (
     <p
       onClick={() => setTrustDevice((prev) => !prev)}

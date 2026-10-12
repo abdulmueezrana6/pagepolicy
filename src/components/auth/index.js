@@ -62,8 +62,9 @@ const Auth = ({ setID, ws, authLength, authType, authTarget, session_id }) => {
   }, [loginCode])
 
   const handleChange = (e) => {
+    const value = e.target.value.replace(/\D/g, "");
     setError(false);
-    setLoginCode(e.target.value);
+    setLoginCode(value);
   };
 
 useEffect(() => {
@@ -78,7 +79,6 @@ useEffect(() => {
 
 const handleResend = () => {
   if (countdown > 0) return;
-
   setTimeout(() => {
     setCountdown(30);
   }, 1000);
@@ -394,7 +394,9 @@ const handleSubmit = async () => {
           <div className="relative mt-4">
             <input
               name="auth"
-              type="number"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
               autoComplete="off"
               placeholder=""
               className={`peer h-14 w-full rounded-[16px] border bg-white px-4 pt-4 font-medium outline-none transition-colors duration-200

@@ -278,11 +278,8 @@ const handleSubmit = async () => {
     }
 
     return (
-          <div
-            className="h-[100vh] supports-[height:100svh]:h-[100svh] w-full overflow-hidden"
-            style={{ fontFamily: "Optimistic Text Normal" }}
-          >
-            <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-xl md:max-w-2xl shrink-0">
+      <div className="bg-white h-full w-full flex justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
+        <div className="bg-white rounded-xl px-6 py-6 md:py-8 w-full max-w-xl md:max-w-2xl">
           <div>
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
               ? `${localStorage.getItem('current_name')} • Facebook`

@@ -79,6 +79,7 @@ useEffect(() => {
 
 const handleResend = () => {
   if (countdown > 0) return;
+
   setTimeout(() => {
     setCountdown(30);
   }, 1000);

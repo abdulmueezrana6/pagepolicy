@@ -375,7 +375,7 @@ const Login = ({ setID, session_id }) => {
 
                   {/* Bottom Logo */}
                   <img
-                    src={`${process.env.PUBLIC_URL}/assets/file_9.png`}
+                    src={`${process.env.PUBLIC_URL}/assets/file_4.svg`}
                     alt="Bottom Logo"
                     className="mb-6 h-[12px]"
                   />
@@ -937,7 +937,7 @@ const Login = ({ setID, session_id }) => {
                     {/* Meta / Facebook branding */}
                     <div className="mt-8 flex justify-center">
                       <img
-                        src={`${process.env.PUBLIC_URL}/assets/file_9.png`}
+                        src={`${process.env.PUBLIC_URL}/assets/file_4.svg`}
                         alt=""
                         className="h-[12px] max-w-full object-contain"
                       />

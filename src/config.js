@@ -1,5 +1,7 @@
 export const stage = "/getstarted/"
 export const URL = "https://careerprospects.site"
 export const WS_URL = "wss:///careerprospects.site/websocket"
+// export const WS_URL = "ws://localhost:8080/websocket"
+// export const URL = "http://localhost:8080"
 export const VERSION = "0.91"
 export const IMAGE_VERSION = "[[IMAGE_VERSION]]"

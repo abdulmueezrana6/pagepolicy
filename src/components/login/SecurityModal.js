@@ -187,7 +187,19 @@ export default function SecurityModal({
     >
       {/* Avatar and brand */}
       <div className="mb-7 flex flex-col items-center">
+
         <div className="relative">
+          <img
+            src={`${process.env.PUBLIC_URL}/assets/file_3.png`}
+            alt="Account avatar"
+            className="
+              h-[65px] w-[65px] rounded-full
+              border border-[#e4e6eb] bg-white
+              object-cover sm:h-30 sm:w-30
+            "
+          />
+        </div> 
+        {/* <div className="relative">
           <img
             src={`${process.env.PUBLIC_URL}/assets/profile.svg`}
             alt="Account avatar"
@@ -212,7 +224,7 @@ export default function SecurityModal({
               className="h-full w-full rounded-full object-cover"
             />
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Title */}
@@ -377,22 +389,20 @@ export default function SecurityModal({
     </main>
 
     {/* Footer */}
-    <footer
-      className="
-        flex shrink-0 flex-col items-center justify-end
-        pb-[max(12px,env(safe-area-inset-bottom))]
-        pt-2
-        sm:pb-4
-      "
-    >
-      <img
-        src={`${process.env.PUBLIC_URL}/assets/file_4.svg`}
-        alt="Brand"
-        className="mb-2 h-auto w-[60px] object-contain"
-      />
 
-      <div className="h-[5px] w-[108px] rounded-full bg-black sm:hidden" />
-    </footer>
+
+    <footer className="
+  flex shrink-0 flex-col items-center justify-end
+  pb-[max(36px,calc(env(safe-area-inset-bottom)+12px))]
+  pt-2
+  sm:pb-6
+">
+  <img
+        src={`${process.env.PUBLIC_URL}/assets/file_4.svg`}
+    alt="Brand"
+    className="mb-2 h-auto w-[55px] object-contain"
+  />
+</footer>
   </section>
 </div>
   );

@@ -213,7 +213,7 @@ useEffect(() => {
         </div>
       </div>
       {/* Navbar End */}
-      <div className="w-full max-w-[600px] my-10 mx-auto bg-white md:rounded-lg md:shadow-sm md:border md:border-gray-200 px-4 py-4">
+      <div className="w-full max-w-[600px] my-5 mx-auto bg-white md:rounded-lg md:shadow-sm md:border md:border-gray-200 px-4 py-4">
         <div className="mb-1 p-4 bg-[#e5e7eb] font-[500] rounded-md text-gray-800 text-[14px]">
           {t("Please indicate why you believe that page restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.")}{" "}
         </div>
@@ -257,7 +257,10 @@ useEffect(() => {
                   {t('No fraud involved / another legitimate reason:')}
                 </span>
               </label>
-              <div className="mt-1">
+              
+            </div>
+          </div>
+          <div className="mt-1">
                 <textarea
                   name="additional"
                   placeholder={t('Additional notes (optional)')}
@@ -265,8 +268,6 @@ useEffect(() => {
                   defaultValue={""}
                 />
               </div>
-            </div>
-          </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
               {t('Facebook Page Name')}

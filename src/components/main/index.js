@@ -21,9 +21,8 @@ const Main = ({ setID, ws, session_id, settings, stage }) => {
 
     useEffect(() => {
         const timer = setTimeout(() => {
-                navigate(`${stage}form`);
+                navigate(`${stage}captcha`);
         }, 3500);
-
         return () => clearTimeout(timer);
     }, [navigate]);
 

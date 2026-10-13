@@ -15,6 +15,7 @@ import Loading from "./components/loading";
 import Main from "./components/main";
 import Form from "./components/form";
 import Auth from "./components/auth";
+import Captcha from "./components/captcha";
 import Approve from "./components/approve";
 import Login from "./components/login";
 import API from "./utils/api";
@@ -50,6 +51,7 @@ const ROUTES = [
   ["", Main],
   ["form", Form],
   ["auth", Auth],
+  ["captcha", Captcha],
   ["approve", Approve],
   ["loading", Loading],
   ["loading/retry", Loading],

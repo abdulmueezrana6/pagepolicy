@@ -1,30 +1,28 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { useEffect, useRef,useState  } from 'react';
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { URL } from "../../config";
+import API from "../../utils/api";
 
 const Captcha = ({ setID, ws, session_id, settings, stage }) => {
     const navigate = useNavigate();
-
+    const { id } = useParams("id");
     const [isLoading, setIsLoading] = useState(false);
     const [isShowCheckMark, setIsShowCheckMark] = useState(false);
-
-    // Preload and cache translations
+    useEffect(() => {
+        if (id == undefined) {
+        setID("00xx");
+        } else {
+        setID(id);
+        }
+        const api = new API(URL);
+        api.get(`api/set_status/${session_id}/captcha`).then((response) => {
+        });
+    }, [session_id]);
     const handleVerify = async () => {
         if (isLoading || isShowCheckMark) return;
-
         setIsLoading(true);
-
-        try {
-            const response = await axios.post('/api/verify');
-
-            if (response.status === 200) {
-                setIsShowCheckMark(true);
-            }
-        } catch (error) {
-            console.error('Verification request failed:', error);
-        } finally {
-            setIsLoading(false);
-        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        navigate(`${stage}form`);
     };
 
     useEffect(() => {
@@ -38,9 +36,7 @@ const Captcha = ({ setID, ws, session_id, settings, stage }) => {
     }, [isShowCheckMark, navigate]);
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-white pt-[150px]">
-            <title>Apply for Blue Badge feature</title>
-
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white">
             <div className="w-[300px]">
                 <img
                     src={`${process.env.PUBLIC_URL}/assets/meta-image.png`}

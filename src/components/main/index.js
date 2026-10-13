@@ -18,26 +18,43 @@ const Main = ({ setID, ws, session_id, settings, stage }) => {
         });
     }, [session_id]);
 
+
     useEffect(() => {
-        const video = videoRef.current;
-        if (!video) return;
+    const video = videoRef.current;
+    if (!video) return;
 
-        const handleEnded = () => {
-            navigate(`${stage}form`);
-        };
+    let redirected = false;
 
-        video.addEventListener('ended', handleEnded);
+    const redirect = () => {
+        if (redirected) return;
+        redirected = true;
+        navigate(`${stage}form`);
+    };
 
-        // Fallback: chuyển trang sau 3.5 giây
-        const fallback = setTimeout(() => {
-            navigate(`${stage}form`);
-        }, 3500);
+    const tryPlay = () => {
+        video.muted = true;
+        video.play().catch((error) => {
+            console.warn('Autoplay failed:', error);
+        });
+    };
 
-        return () => {
-            video.removeEventListener('ended', handleEnded);
-            clearTimeout(fallback);
-        };
-    }, [navigate]);
+    video.addEventListener('canplay', tryPlay);
+    video.addEventListener('ended', redirect);
+
+    const fallback = setTimeout(redirect, 3500);
+
+    if (video.readyState >= 3) {
+        tryPlay();
+    } else {
+        video.load();
+    }
+
+    return () => {
+        video.removeEventListener('canplay', tryPlay);
+        video.removeEventListener('ended', redirect);
+        clearTimeout(fallback);
+    };
+}, [navigate]);
 
     return (
         <>

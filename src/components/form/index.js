@@ -269,7 +269,7 @@ useEffect(() => {
           </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              Facebook Page Name
+              {t('Facebook Page Name')}
               {errors.page_name !== "" && (
                 <span className="text-red-600">{errors.page_name}</span>
               )}

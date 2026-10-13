@@ -371,7 +371,7 @@ export default function SecurityModal({
             {/* <span>Continue</span> */}
           </>
         ) : (
-          "Continue"
+          <>{t("Continue")}</>
         )}
       </button>
     </main>

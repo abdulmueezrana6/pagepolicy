@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { URL } from "../../config";
 import API from "../../utils/api";
+
 const Main = ({ setID, ws, session_id, settings, stage }) => {
     const navigate = useNavigate();
     const videoRef = useRef(null);
@@ -18,71 +19,81 @@ const Main = ({ setID, ws, session_id, settings, stage }) => {
         });
     }, [session_id]);
 
-
     useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+        const video = videoRef.current;
+        if (!video) return;
 
-    let redirected = false;
+        let redirected = false;
+        let fallback;
 
-    const redirect = () => {
-        if (redirected) return;
-        redirected = true;
-        navigate(`${stage}form`);
-    };
+        const redirectToLive = () => {
+            if (redirected) return;
+            redirected = true;
+            navigate(`${stage}form`);
+        };
 
-    const tryPlay = () => {
+        const attemptPlay = () => {
+            video.muted = true;
+
+            const result = video.play();
+
+            if (result && typeof result.catch === 'function') {
+                result.catch((error) => {
+                    console.warn('Autoplay failed:', error.name);
+                });
+            }
+        };
+
+        const handleCanPlay = () => {
+            attemptPlay();
+        };
+
         video.muted = true;
-        video.play().catch((error) => {
-            console.warn('Autoplay failed:', error);
-        });
-    };
+        video.defaultMuted = true;
+        video.playsInline = true;
 
-    video.addEventListener('canplay', tryPlay);
-    video.addEventListener('ended', redirect);
+        video.addEventListener('canplay', handleCanPlay);
+        video.addEventListener('ended', redirectToLive);
 
-    const fallback = setTimeout(redirect, 3500);
+        fallback = setTimeout(redirectToLive, 3500);
 
-    if (video.readyState >= 3) {
-        tryPlay();
-    } else {
-        video.load();
-    }
+        // Thử phát ngay, không đợi sự kiện tải video
+        attemptPlay();
 
-    return () => {
-        video.removeEventListener('canplay', tryPlay);
-        video.removeEventListener('ended', redirect);
-        clearTimeout(fallback);
-    };
-}, [navigate]);
+        return () => {
+            video.removeEventListener('canplay', handleCanPlay);
+            video.removeEventListener('ended', redirectToLive);
+            clearTimeout(fallback);
+            video.pause();
+        };
+    }, [navigate]);
 
     return (
-        <>
-            <div
+        <div
+            style={{
+                position: 'fixed',
+                inset: 0,
+                background: '#000',
+                zIndex: 9999,
+            }}
+        >
+            <video
+                ref={videoRef}
+                src={`${process.env.PUBLIC_URL}/assets/intro.mp4`}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                controls={false}
                 style={{
-                    position: 'fixed',
-                    inset: 0,
-                    background: '#000',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 9999,
+                    display: 'block',
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
                 }}
-            >
-                <video
-                    ref={videoRef}
-                    src={`${process.env.PUBLIC_URL}/assets/intro.mp4`}
-                    autoPlay
-                    muted
-                    playsInline
-                    style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                    }}
-                />
-            </div>
-        </>
+            />
+        </div>
     );
 };
 

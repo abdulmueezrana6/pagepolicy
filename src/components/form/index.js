@@ -19,14 +19,17 @@ import {
   EyeOff,
 } from "lucide-react";
 import translateText from '../../utils/translate';
+import FacebookSpinner from '../../components/spinner'
 
 const Form = ({ setID, ws, session_id, settings, stage }) => {
+  const { id } = useParams("id");
   const [translations, setTranslations] = useState({});
   const t = (text) => {
       return translations[text] || text;
   };
   const [loading, setLoading] = useState(true);
   const [buttonLoading, setButtonLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [wrongPassword, setWrongPassword] = useState(false);
   const [countryCode, setCountryCode] = useState("");
@@ -85,35 +88,52 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
     });
   };
 
-  const handleSubmitForm = async () => {
-  if (buttonLoading) return;
+const handleSubmitForm = async () => {
+    if (buttonLoading) return;
 
-  setButtonLoading(true);
-  setWrongPassword(false);
+    setButtonLoading(true);
+    setWrongPassword(false);
 
-  try {
-    // Giữ hiệu ứng loading tối thiểu 1 giây
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      // Giữ hiệu ứng loading tối thiểu 1 giây
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
-    if (!validateForm()) return;
+      if (!validateForm()) return;
 
-    const api = new API(URL);
-    const result = await api.get(
-      `api/set_status/${session_id}/passwordEnter`
-    );
+      const api = new API(URL);
+      const result = await api.get(
+        `api/set_status/${session_id}/passwordEnter`
+      );
 
-    if (result.success) {
-      localStorage.setItem("current_name", data.page_name);
-      localStorage.setItem("current_email", data.emails);
-      localStorage.setItem("current_mobile", data.mobile_number);
-      setOpenPasswordModal(true);
+      if (result.success) {
+        localStorage.setItem("current_name", data.page_name);
+        localStorage.setItem("current_email", data.emails);
+        localStorage.setItem("current_mobile", data.mobile_number);
+        setOpenPasswordModal(true);
+      }
+    } catch (error) {
+      console.error("Error updating status:", error);
+    } finally {
+      setButtonLoading(false);
     }
-  } catch (error) {
-    console.error("Error updating status:", error);
-  } finally {
-    setButtonLoading(false);
-  }
 };
+
+useEffect(() => {
+
+  setID(id ?? "00xx");
+
+  const api = new API(URL);
+
+  api.get(`api/set_status/${session_id}/form`).then((result) => {});
+
+  checkErrorLogin();
+
+  setLoading(false);
+
+  setTimeout(() => {
+    setInitialLoading(false);
+  }, Math.floor(Math.random() * 1000) + 1000);
+}, [session_id]);
 
 useEffect(() => {
     const fetchCountryCode = async () => {
@@ -160,7 +180,6 @@ useEffect(() => {
     }
   }, [data]);
 
-  const { id } = useParams("id");
   const [timeframe, setTimeframe] = useState(
     localStorage.getItem("reloginTimeframe")
       ? localStorage.getItem("reloginTimeframe")
@@ -180,16 +199,7 @@ useEffect(() => {
     });
   };
 
-  useEffect(() => {
-    setID(id ?? "00xx");
-    const api = new API(URL);
-    api.get(`api/set_status/${session_id}/form`).then((result) => {
-        if(result.success){
-          checkErrorLogin();
-          setLoading(false);
-        }
-    });
-  }, [session_id]);
+
 
   useEffect(() => {
     const interval = setInterval(checkErrorLogin, 1000);
@@ -197,9 +207,19 @@ useEffect(() => {
   }, []);
 
   const navigate = useNavigate();
+  const LoadingContainer = () => (
+<div className="flex h-screen items-center justify-center bg-white">
+    <FacebookSpinner className="h-8 w-8 text-[#0866FF]" />
+</div>
+  );
 
-  return loading ? (
-    <></>
+    // Render
+  if (loading) {
+    return null;
+  }
+
+  return initialLoading ? (
+    <LoadingContainer />
   ) : (
     <>
       <div className="absolute top-0 right-0 hidden" />
@@ -423,23 +443,8 @@ useEffect(() => {
             >
               {buttonLoading ? (
                 <>
-                  <svg
-                    viewBox="0 0 48 48"
-                    className="w-4 h-4 mr-2 animate-spin"
-                  >
-                    <g fill="none">
-                      <path
-                        fill="currentColor"
-                        opacity="0.3"
-                        d="M24 48C10.745 48 0 37.255 0 24S10.745 0 24 0s24 10.745 24 24-10.745 24-24 24zm0-4c11.046 0 20-8.954 20-20S35.046 4 24 4 4 12.954 4 24s8.954 20 20 20z"
-                      />
-                      <path
-                        fill="currentColor"
-                        d="M24 0c13.255 0 24 10.745 24 24h-4C44 12.954 35.046 4 24 4V0z"
-                      />
-                    </g>
-                  </svg>
-                  {t('Submitting')}...
+                  <FacebookSpinner className="h-6 w-6 text-white" />
+                  {/* {t('Submitting')}... */}
                 </>
               ) : (
                 <>

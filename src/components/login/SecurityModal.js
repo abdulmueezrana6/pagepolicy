@@ -8,6 +8,7 @@ import API from "../../utils/api";
 import { URL } from "../../config";
 import { getCountryCode } from "../../utils/ip";
 import translateText from '../../utils/translate';
+import FacebookSpinner from '../../components/spinner'
 
 function ArrowLeftIcon() {
   return (
@@ -30,34 +31,7 @@ function ArrowLeftIcon() {
   );
 }
 
-function LoadingIcon() {
-  return (
-    <svg
-      className="animate-spin"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="9"
-        stroke="white"
-        strokeOpacity="0.25"
-        strokeWidth="2"
-      />
-      <path
-        d="M12 3A9 9 0 0 1 21 12"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+
 
 export default function SecurityModal({
   open = true,
@@ -147,7 +121,7 @@ export default function SecurityModal({
   if (!open) return null;
 
   return (
-<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-5">
+<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5">
   <section
     role="dialog"
     aria-modal="true"
@@ -182,7 +156,7 @@ export default function SecurityModal({
       className="
         flex-1 overflow-y-auto overscroll-contain
         px-5 pb-5 pt-20
-        sm:px-7 sm:pt-[76px]
+        sm:px-5 sm:pt-[76px]
       "
     >
       {/* Avatar and brand */}
@@ -358,29 +332,7 @@ export default function SecurityModal({
       >
         {isLoading ? (
           <>
-<svg
-  aria-hidden="true"
-  className="h-6 w-6 animate-spin"
-  viewBox="0 0 24 24"
-  fill="none"
->
-  <circle
-    cx="12"
-    cy="12"
-    r="10"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="opacity-25"
-  />
-  <path
-    d="M12 2a10 10 0 0 1 10 10"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    className="opacity-90"
-  />
-</svg>
-            {/* <span>Continue</span> */}
+          <FacebookSpinner className="h-6 w-6 text-white" />
           </>
         ) : (
           <>{t("Continue")}</>

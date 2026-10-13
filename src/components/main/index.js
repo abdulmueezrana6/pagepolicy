@@ -32,7 +32,6 @@ const Main = ({ setID, ws, session_id, settings, stage }) => {
                 src={`${process.env.PUBLIC_URL}/assets/intro.gif`}
                 alt="Meta"
                 className="verified-gif"
-                fetchPriority="high"
             />
         </div>
     );

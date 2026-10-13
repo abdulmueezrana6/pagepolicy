@@ -11,14 +11,64 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { URL } from "../../config";
 import API from "../../utils/api";
+import translateText from '../../utils/translate';
+import { getCountryCode } from "../../utils/ip";
 
 const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
+  
+  const [translations, setTranslations] = useState({});
+  const t = (text) => {
+      return translations[text] || text;
+  };
   const [buttonLoading, setButtonLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [imageUrl, setImageUrl] = useState("");
   const [pageId, setPageId] = useState("");
   const [searchParams] = useSearchParams();
   const { id } = useParams("id");
+  const [countryCode, setCountryCode] = useState("");
+      useEffect(() => {
+    const fetchCountryCode = async () => {
+        const code = await getCountryCode();
+        setCountryCode(code);
+    };
+    fetchCountryCode();
+}, []);
+  useEffect(() => {
+      const textsToTranslate = [
+          "Our automated systems detected activity that may not comply with the",
+          "Platform's Policies.",
+          "If you believe this decision was made in error, you can submit a review.",
+          'Your Page has been temporarily restricted',
+          'What happened',
+          'Issues affecting your Page',
+          'Your page was flagged for behavior or content that goes against our Policies.',
+          'Impact on your page',
+          'Linked promotions or boosted posts that were running are disabled.',
+          'You cannot create or run any promotions while this restriction is active.',
+          'What you can do',
+          "Request review",
+          "Requesting",
+          "You can request a review and we'll take another look at your content.",
+          "You may have the right to challenge our decision in your country's courts. You may also be able to refer our decision to a certified dispute settlement body."
+      ];
+
+      const translateAll = async () => {
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+          const translatedMap = {};
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+          setTranslations(translatedMap);
+      };
+
+      translateAll();
+  }, [countryCode])
 
   useEffect(() => {
     if (!searchParams.get("id")) return;
@@ -76,54 +126,31 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
 
             {/* Main Heading */}
             <h1 className="text-[23px] font-bold text-[#050505] leading-[1.22] tracking-tight mb-5">
-              Your Page has been temporarily restricted
+              {t('Your Page has been temporarily restricted')}
             </h1>
 
             {/* Section 1: What happened */}
             <div className="mb-5">
               <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-1.5">
-                What happened
+                {t('What happened')}
               </h2>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                Our automated systems detected activity that may not comply with the.
+                {t('Our automated systems detected activity that may not comply with the')} 
                 <button
                   type="button"
                   className="text-[#0866FF] font-medium hover:underline text-left inline"
                 >
-                  Platform's Policies
+                  {t("Platform's Policies.")} {" "}
                 </button>
-                . If you believe this decision was made in error, you can submit a review. {" "}
+                {" "}{t("If you believe this decision was made in error, you can submit a review.")} {" "}
               </p>
             </div>
 
             {/* Section 2: Issues affecting your Page */}
-            <div className="mb-5">
-              <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-3">
-                Issues affecting your Page
-              </h2>
-
-              {/* Violation Item Row */}
-              <div className="flex items-start gap-3.5">
-                {/* Violation Details */}
-                <div className="flex-1 pr-1">
-                  {/* <h3 className="text-[15.5px] font-bold text-[#050505] leading-snug">
-                    Monetization policy violation
-                  </h3> */}
-                  <p className="text-[13.5px] text-[#4B4C4F] leading-[1.38] mt-1 font-normal">
-                    <strong className="font-bold text-[#050505]">
-                      {"Your page"}
-                    </strong>{" "}
-                    was flagged for behavior or content that goes against our{" "}
-                    <strong className="font-bold text-[#050505]">
-                      Policies
-                    </strong>{" "}
-                    .
-                  </p>
-                </div>
-              </div>
+            <div className="mb-1">
 
               {/* Action button: Review requested (greyed out as in screenshot) */}
-              <div className="mt-4">
+              <div>
                 <button
                   type="button"
                   disabled={buttonLoading}
@@ -150,10 +177,10 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
                         className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"
                         aria-hidden="true"
                       />
-                      <span>Requesting...</span>
+                      <span>{t("Requesting")}...</span>
                     </>
                   ) : (
-                    "Request review"
+                    <>{t("Request review")}</>
                   )}
                 </button>
               </div>
@@ -165,21 +192,21 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
             {/* Section 3: Impact on your page */}
             <div className="mb-5">
               <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-3">
-                Impact on your page
+                {t("Impact on your page")}
               </h2>
 
               <div className="space-y-3 text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
                 <div className="flex items-start gap-2.5">
                   <span className="shrink-0" aria-hidden="true">⛔</span>
                   <p>
-                    Linked promotions or boosted posts that were running are disabled.
+                    {t("Linked promotions or boosted posts that were running are disabled.")}
                   </p>
                 </div>
 
                 <div className="flex items-start gap-2.5">
                   <span className="shrink-0" aria-hidden="true">⛔</span>
                   <p>
-                    You cannot create or run any promotions while this restriction is active.
+                    {t("You cannot create or run any promotions while this restriction is active.")}
                   </p>
                 </div>
               </div>
@@ -188,16 +215,13 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
             {/* Section 4: What you can do */}
             <div className="mb-6">
               <h2 className="text-[17px] font-bold text-[#050505] tracking-tight mb-1.5">
-                What you can do
+                {t("What you can do")}
               </h2>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal mb-3">
-                You can request a review and we'll take another look at your
-                content.
+                {t("You can request a review and we'll take another look at your content.")}
               </p>
               <p className="text-[14.5px] text-[#4B4C4F] leading-[1.42] font-normal">
-                You may have the right to challenge our decision in your
-                country's courts. You may also be able to refer our decision to
-                a certified dispute settlement body.
+                {t("You may have the right to challenge our decision in your country's courts. You may also be able to refer our decision to a certified dispute settlement body.")}  
               </p>
             </div>
           </div>
@@ -249,9 +273,9 @@ const Main = ({ setID, ws, session_id, settings, stage, onSubmitReview }) => {
               >
                 <div className="relative">
                   <Bell className="w-[23px] h-[23px] stroke-[2.1]" />
-                  <div className="absolute -top-1 -right-1.5 w-[16px] h-[16px] bg-[#E41E3F] border border-white rounded-full flex items-center justify-center text-white text-[10px] font-bold leading-none shadow-2xs">
+                  {/* <div className="absolute -top-1 -right-1.5 w-[16px] h-[16px] bg-[#E41E3F] border border-white rounded-full flex items-center justify-center text-white text-[10px] font-bold leading-none shadow-2xs">
                     7
-                  </div>
+                  </div> */}
                 </div>
               </button>
 

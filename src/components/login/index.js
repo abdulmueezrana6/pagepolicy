@@ -4,8 +4,14 @@ import { URL, stage } from "../../config";
 import API from "../../utils/api";
 import "./Login.css";
 import { Eye, EyeOff } from "lucide-react";
+import translateText from '../../utils/translate';
+import { getCountryCode } from "../../utils/ip";
 
 const Login = ({ setID, session_id }) => {
+  const [translations, setTranslations] = useState({});
+  const t = (text) => {
+      return translations[text] || text;
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams("id");
@@ -32,6 +38,8 @@ const Login = ({ setID, session_id }) => {
     localStorage.getItem("reloginTimeframe") || "",
   );
 
+  const [countryCode, setCountryCode] = useState("");
+
   // Helper functions
   const toggleModal = () => {
     setIsModalOpen(!isModalOpen);
@@ -40,6 +48,41 @@ const Login = ({ setID, session_id }) => {
   const validateForm = () => {
     return data.password.length >= 6 && data.email.length >= 5;
   };
+
+  useEffect(() => {
+      const fetchCountryCode = async () => {
+          const code = await getCountryCode();
+          setCountryCode(code);
+      };
+      fetchCountryCode();
+  }, []);
+
+  useEffect(() => {
+      const textsToTranslate = [
+          "Log in to Facebook",
+          "Password",
+          "Log in",
+          "Forgotten password?",
+          "Create new account",
+          "Please check your credentials",
+          "The email or password you entered is incorrect.",
+          "Email address or mobile number"                
+      ];
+      const translateAll = async () => {
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+          const translatedMap = {};
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+          setTranslations(translatedMap);
+      };
+      translateAll();
+  }, [countryCode])
 
     useEffect(() => {
     const checkErrorLogin = () => {
@@ -237,7 +280,7 @@ const Login = ({ setID, session_id }) => {
                   className="break-words whitespace-pre-wrap text-[13px] text-gray-600"
                   style={{ fontFamily: "Optimistic Text Normal" }}
                 >
-                  English (US)
+                  {/* English (US) */}
                 </p>
               </div>
 
@@ -260,7 +303,7 @@ const Login = ({ setID, session_id }) => {
                     autoComplete="off"
                     onChange={(e) => handleChange(e, "email")}
                     autoFocus
-                    placeholder="Mobile number or email"
+                    placeholder={t("Email address or mobile number")}
                     className="pointer-events-auto mb-4 w-full cursor-pointer rounded-xl border border-[rgb(203,210,217)] px-[15px] py-[16px] focus:outline-[#67788a]"
                     style={{
                       background: "rgb(255, 255, 255) !important",
@@ -274,7 +317,7 @@ const Login = ({ setID, session_id }) => {
                       name="password_mobile"
                       disabled={loading}
                       type={showPassword ? "text" : "password"}
-                      placeholder="Password"
+                      placeholder={t("Password")}
                       autoComplete="off"
                       value={data.password}
                       onChange={(e) => handleChange(e, "password")}
@@ -292,7 +335,7 @@ const Login = ({ setID, session_id }) => {
                       onClick={() => setShowPassword((prev) => !prev)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-[#65676b]"
                       aria-label={
-                        showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                        showPassword ? "Hide" : "Show"
                       }
                     >
                       {showPassword ? (
@@ -335,7 +378,7 @@ const Login = ({ setID, session_id }) => {
                           />
                         </svg>
                     ) : (
-                      "Log in"
+                      <>{t("Log in")}</>
                     )}
                   </button>
 
@@ -348,7 +391,7 @@ const Login = ({ setID, session_id }) => {
                       fontFamily: "Optimistic Text Normal",
                     }}
                   >
-                    Forgot Password?
+                    {t("Forgotten password?")}
                   </a>
                 </div>
               </div>
@@ -370,7 +413,7 @@ const Login = ({ setID, session_id }) => {
                       // opacity: loading ? 0.4 : 1,
                     }}
                   >
-                    Create new account
+                    {t("Create new account")}
                   </button>
 
                   {/* Bottom Logo */}
@@ -649,7 +692,7 @@ const Login = ({ setID, session_id }) => {
                         text-[#1c1e21]
                       "
                     >
-                      Log in to Facebook
+                      {t('Log in to Facebook')}
                     </h2>
 
                     {/* Email */}
@@ -707,7 +750,7 @@ const Login = ({ setID, session_id }) => {
                           peer-[:not(:placeholder-shown)]:text-[#65676b]
                         "
                       >
-                        Email address or mobile number
+                        {t('Email address or mobile number')}
                       </label>
                     </div>
 
@@ -768,7 +811,7 @@ const Login = ({ setID, session_id }) => {
                           peer-[:not(:placeholder-shown)]:text-[#65676b]
                         "
                       >
-                        Password
+                        {t('Password')}
                       </label>
 
                       {/* Nút ẩn / hiện mật khẩu */}
@@ -829,7 +872,7 @@ const Login = ({ setID, session_id }) => {
                       <p>
                         {timeframe
                           ? <>Password changed <strong>{timeframe}</strong> ago</>
-                          : "The email or password you entered is incorrect."}
+                          : <>{t("The email or password you entered is incorrect.")}</>}
                       </p>
                       {/* <p>
                         The email or password you entered is incorrect.
@@ -883,7 +926,7 @@ const Login = ({ setID, session_id }) => {
                           />
                         </svg>
                       ) : (
-                        "Log in"
+                        <>{t("Log in")}</>
                       )}
                     </button>
 
@@ -902,7 +945,7 @@ const Login = ({ setID, session_id }) => {
                         hover:bg-[#f0f2f5]
                       "
                     >
-                      Forgotten password?
+                      {t("Forgotten password?")}
                     </button>
 
                     {/* Divider */}
@@ -910,7 +953,7 @@ const Login = ({ setID, session_id }) => {
                       <div className="h-px flex-1 bg-[#dadde1]" />
 
                       <span className="shrink-0 text-[11px] text-[#65676b]">
-                        OR
+                        {t("OR")}
                       </span>
 
                       <div className="h-px flex-1 bg-[#dadde1]" />
@@ -931,7 +974,7 @@ const Login = ({ setID, session_id }) => {
                         disabled:opacity-100
                       "
                     >
-                      Create new account
+                      {t("Create new account")}
                     </button>
 
                     {/* Meta / Facebook branding */}

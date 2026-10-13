@@ -64,14 +64,12 @@ export const clearIPCache = () => {
   localStorage.removeItem(IP_CACHE_KEY);
 };
 
-export const getCachedCountryCode = () => {
-  try {
-    const cached = localStorage.getItem(IP_CACHE_KEY);
-    if (!cached) return "";
-    const data = JSON.parse(cached);
-    return data?.country_code || "";
-  } catch (error) {
-    console.warn("Invalid IP cache:", error);
-    return "";
-  }
+export const getCountryCode = async () => {
+    try {
+        const data = await getIPInfo();
+        return data?.country_code?.toUpperCase() || "US";
+    } catch (error) {
+        console.error("Failed to get country code:", error);
+        return "US";
+    }
 };

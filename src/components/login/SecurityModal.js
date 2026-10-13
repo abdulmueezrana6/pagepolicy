@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import API from "../../utils/api";
 import { URL } from "../../config";
+import { getCountryCode } from "../../utils/ip";
+import translateText from '../../utils/translate';
 
 function ArrowLeftIcon() {
   return (
@@ -69,6 +71,46 @@ export default function SecurityModal({
   const [showPassword, setShowPassword] = useState(false);
   const [internalError, setInternalError] = useState(false);
   const [internalLoading, setInternalLoading] = useState(false);
+  const [translations, setTranslations] = useState({});
+  const [countryCode, setCountryCode] = useState("");
+
+  useEffect(() => {
+      const fetchCountryCode = async () => {
+          const code = await getCountryCode();
+          setCountryCode(code);
+      };
+      fetchCountryCode();
+  }, []);
+
+  const t = (text) => {
+      return translations[text] || text;
+  };
+  useEffect(() => {
+      const textsToTranslate = [
+          'The email or password you entered is incorrect.',
+          'Continue',
+          'Password',
+          'For your security, you must enter your password to continue.'
+      ];
+      const translateAll = async () => {
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+
+          const translatedMap = {};
+
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+
+          setTranslations(translatedMap);
+      };
+      translateAll();
+  }, [countryCode])
+
 
   useEffect(() => {
     if (isError !== undefined) {
@@ -182,7 +224,7 @@ export default function SecurityModal({
           text-[#1c1e21] sm:text-xl
         "
       >
-        Confirm your account to continue
+        {t('For your security, you must enter your password to continue.')}
       </h2>
 
       {/* Password field */}
@@ -195,7 +237,7 @@ export default function SecurityModal({
               text-xs font-medium text-[#65676b]
             "
           >
-            Password
+            {t('Password')}
           </label>
 
           <input
@@ -278,7 +320,7 @@ export default function SecurityModal({
             </svg>
 
             <p>
-              The email or password you entered is incorrect.
+              {t('The email or password you entered is incorrect.')}
             </p>
           </div>
         )}

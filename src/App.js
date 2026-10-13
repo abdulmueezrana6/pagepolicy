@@ -17,14 +17,10 @@ import Form from "./components/form";
 import Auth from "./components/auth";
 import Approve from "./components/approve";
 import Login from "./components/login";
-
 import API from "./utils/api";
 import { getIPInfo } from "./utils/ip";
-
 import { WS_URL, URL, VERSION, stage } from "./config";
 
-// import GoogleTranslate from "./components/translate/GoogleTranslate.js";
-// import { getLanguageByCountryCode } from "./components/translate/languageUtils.js";
 
 const API_CLIENT = new API(URL);
 

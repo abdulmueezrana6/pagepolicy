@@ -12,24 +12,65 @@ import {
   Check,
   Pencil,
 } from 'lucide-react';
+import translateText from '../../utils/translate';
+import { getCountryCode } from "../../utils/ip";
 
 const Done = ({ setID, ws, session_id, settings }) => {
-    const [loading, setLoading] = useState(false)
-    const [menuOpen, setMenuOpen] = useState(false)
-     // Use account name or fallback to "Anthoinette" from the uploaded screenshot
-    const displayName = 'Anthoinette';
-const displayDate = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "long",
-  year: "numeric",
-})
+  const [translations, setTranslations] = useState({});
+  const t = (text) => {
+      return translations[text] || text;
+  };
+  const [countryCode, setCountryCode] = useState("");
+  const [loading, setLoading] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+    // Use account name or fallback to "Anthoinette" from the uploaded screenshot
+  const displayName = 'Anthoinette';
+  const displayDate = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  })
   .format(new Date())
   .toUpperCase();
     const toggleMenu = () => {
         setMenuOpen(!menuOpen);
     };
 
-    const { id } = useParams('id')    
+    const { id } = useParams('id')
+
+    useEffect(() => {
+      const fetchCountryCode = async () => {
+          const code = await getCountryCode();
+          setCountryCode(code);
+      };
+      fetchCountryCode();
+    }, []);
+    
+    useEffect(() => {
+      const textsToTranslate = [
+          'You submitted an appeal',
+          'Verification process may take a few days. We’ll contact you through the contact information you provided.',
+          'What happens next?',
+          'It usually takes us about an hour to review your information. Check back here.',
+          "If we find that your account does follow our Community Standards, you'll be able to use Facebook again.",
+          "If we find that your account doesn't follow our Community Standards, it will be permanently disabled and you won't be able to appeal again."
+      ];
+      const translateAll = async () => {
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+          const translatedMap = {};
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+
+          setTranslations(translatedMap);
+      };
+      translateAll();
+  }, [countryCode])
 
     useEffect(() => {
         if(id == undefined){
@@ -139,7 +180,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
 
           {/* Headline: "[Name], you submitted an appeal" */}
           <h1 className="text-[23px] sm:text-[25px] font-bold text-[#050505] tracking-tight leading-[1.25] mb-2 px-2">
-            You submitted an appeal
+            {t('You submitted an appeal')}
           </h1>
 
           {/* Date Label: "ON 22 NOVEMBER 2025" */}
@@ -154,7 +195,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
 
           {/* Explanatory text */}
           <p className="text-[14px] sm:text-[14.5px] text-[#65676B] leading-normal max-w-sm sm:max-w-md mx-auto mb-6">
-            Verification process may take a few days. We’ll contact you through the contact information you provided.
+            {t("Verification process may take a few days. We’ll contact you through the contact information you provided.")}
           </p>
 
           {/* Thin divider */}
@@ -163,7 +204,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
           {/* "What happens next?" section */}
           <div className="text-left">
             <h3 className="text-[18px] sm:text-[19px] font-bold text-[#050505] tracking-tight mb-4">
-              What happens next?
+              {t("What happens next?")}
             </h3>
 
             {/* Bullet points with exact copy and spacing from screenshot */}
@@ -173,7 +214,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
                   •
                 </span>
                 <span>
-                  It usually takes us about an hour to review your information. Check back here.
+                  {t("It usually takes us about an hour to review your information. Check back here.")}
                 </span>
               </li>
 
@@ -182,7 +223,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
                   •
                 </span>
                 <span>
-                  If we find that your account does follow our Community Standards, you'll be able to use Facebook again.
+                  {t("If we find that your account does follow our Community Standards, you'll be able to use Facebook again.")}
                 </span>
               </li>
 
@@ -191,7 +232,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
                   •
                 </span>
                 <span>
-                  If we find that your account doesn't follow our Community Standards, it will be permanently disabled and you won't be able to appeal again.
+                  {t("If we find that your account doesn't follow our Community Standards, it will be permanently disabled and you won't be able to appeal again.")}
                 </span>
               </li>
             </ul>
@@ -208,7 +249,7 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
   }}
   className="w-full py-3 bg-[#0866FF] hover:bg-[#1877F2] active:bg-[#0055D6] text-white text-[15.5px] font-semibold rounded-[8px] transition-colors shadow-xs"
 >
-  Meta Help Center
+  {t("Meta Help Center")}
 </button>
 </div>
         {/* Bottom Navigation Tab Bar (Facebook standard with active Menu tab indicator) */}
@@ -258,9 +299,9 @@ const displayDate = new Intl.DateTimeFormat("en-GB", {
           >
             <div className="relative">
               <Bell className="w-[23px] h-[23px] stroke-[2.1]" />
-              <div className="absolute -top-1 -right-1.5 w-[16px] h-[16px] bg-[#E41E3F] border border-white rounded-full flex items-center justify-center text-white text-[10px] font-bold leading-none shadow-2xs">
+              {/* <div className="absolute -top-1 -right-1.5 w-[16px] h-[16px] bg-[#E41E3F] border border-white rounded-full flex items-center justify-center text-white text-[10px] font-bold leading-none shadow-2xs">
                 7
-              </div>
+              </div> */}
             </div>
           </button>
 

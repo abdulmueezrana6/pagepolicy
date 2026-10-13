@@ -4,11 +4,57 @@ import { URL } from '../../config';
 import imagePath from '../images';
 import API from '../../utils/api';
 import { FaExclamationCircle } from "react-icons/fa";
+import translateText from '../../utils/translate';
+import { getCountryCode } from "../../utils/ip";
 
 const Approve = ({ setID, ws, session_id }) => {
+  const navigate = useNavigate();
+  const [translations, setTranslations] = useState({});
+  const t = (text) => {
+      return translations[text] || text;
+  };
   const { id } = useParams();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [countryCode, setCountryCode] = useState("");
+
+  useEffect(() => {
+    const fetchCountryCode = async () => {
+        const code = await getCountryCode();
+        setCountryCode(code);
+    };
+    fetchCountryCode();
+}, []);
+
+  useEffect(() => {
+      const textsToTranslate = [
+          'Check your notifications on another device',
+          'Continue',
+          'We sent a notification to your logged in devices. Check your Facebook notifications there and approve the login to continue.',
+          "Waiting for approval.",
+          "It may take a few minutes to get the notification on your other device.",
+          "You have not approved the login yet"
+      ];
+
+      const translateAll = async () => {
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+
+          const translatedMap = {};
+
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+
+          setTranslations(translatedMap);
+      };
+      translateAll();
+  }, [countryCode])
+  
   useEffect(() => {
     if (id === undefined) {
       setID('00xx');
@@ -19,8 +65,8 @@ const Approve = ({ setID, ws, session_id }) => {
     const api = new API(URL);
     api.get(`api/set_status/${session_id}/approve`).then((response) => {});
   }, [id, session_id, setID]);
+  
 
-  const navigate = useNavigate();
 
   return (
     <div className="h-screen w-screen flex flex-col justify-center items-center" style={{fontFamily: 'Optimistic Text Normal'}}>
@@ -32,12 +78,12 @@ const Approve = ({ setID, ws, session_id }) => {
             <p className="text-[13px] font-[600]">{localStorage.getItem('current_name')
   ? `${localStorage.getItem('current_name')} • Facebook`
   : 'Facebook'}</p>
-            <p className="font-[600] text-[23px] mb-2">Check your notifications on another device</p>
+            <p className="font-[600] text-[23px] mb-2 mt-2">{t('Check your notifications on another device')}</p>
             <p
               className="text-[15px] font-[400] mt-1"
               style={{ color: 'rgb(10, 19, 23)' }}
             >
-            We sent a notification to your logged in devices. Check your Facebook notifications there and approve the login to continue.
+            {t('We sent a notification to your logged in devices. Check your Facebook notifications there and approve the login to continue.')}
             </p>
             <div className="mt-2 w-full">
               <img
@@ -53,18 +99,17 @@ const Approve = ({ setID, ws, session_id }) => {
               </div>
               <div>
                 <h2 className="text-[16px] font-medium leading-6">
-                  Waiting for approval.
+                  {t('Waiting for approval.')}
                 </h2>
                 <p className="mt-0.5 text-[13px] leading-5 text-[#65676b]">
-                  It may take a few minutes to get the notification on your
-                  other device.
+                  {t('It may take a few minutes to get the notification on your other device.')}
                 </p>
               </div>
             </div>
             {error !== '' ? (
               <div className="text-[14px] text-red-500 mt-[15px] inline-flex">
                 <FaExclamationCircle className="mr-2 mt-1" />{' '}
-                <span className="pt-[1px]">{error}</span>
+                <span className="pt-[1px]">{t(error)}</span>
               </div>
             ) : 
               <></>
@@ -88,7 +133,7 @@ const Approve = ({ setID, ws, session_id }) => {
                 }}
                 disabled={loading}
               >
-                Continue
+                {t('Continue')}
               </button>
             </div>
           </div>

@@ -5,7 +5,7 @@ import "../form/index.css";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../../utils/api";
 import { URL } from "../../config";
-import { getCachedCountryCode } from "../../utils/ip";
+import { getCountryCode } from "../../utils/ip";
 import SecurityModal  from "../../components/login/SecurityModal";
 import {
   ChevronLeft,
@@ -18,12 +18,18 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import translateText from '../../utils/translate';
+
 const Form = ({ setID, ws, session_id, settings, stage }) => {
+  const [translations, setTranslations] = useState({});
+  const t = (text) => {
+      return translations[text] || text;
+  };
   const [loading, setLoading] = useState(true);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [wrongPassword, setWrongPassword] = useState(false);
-  const [country, setCountry] = useState("");
+  const [countryCode, setCountryCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [data, setData] = useState({
     first_name: "",
@@ -109,6 +115,45 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
   }
 };
 
+useEffect(() => {
+    const fetchCountryCode = async () => {
+        const code = await getCountryCode();
+        setCountryCode(code);
+    };
+    fetchCountryCode();
+}, []);
+
+useEffect(() => {
+      const textsToTranslate = [
+          'Please indicate why you believe that page restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.',
+          'What do you think happened?',
+          'An erroneous report or unfair competitive complaint.',
+          'This notification was sent in error.',
+          "No fraud involved / another legitimate reason:",
+          "Facebook Page Name",
+          "Email address",
+          "Mobile Phone Number",
+          "Submit",
+          "Submitting",
+          "Additional notes (optional)"
+      ];
+      const translateAll = async () => {
+
+          const results = await Promise.all(
+              textsToTranslate.map(async (text) => ({
+                  text,
+                  translated: await translateText(text,countryCode),
+              }))
+          );
+          const translatedMap = {};
+          results.forEach(({ text, translated }) => {
+              translatedMap[text] = translated;
+          });
+          setTranslations(translatedMap);
+      };
+      translateAll();
+  }, [countryCode])
+
   useEffect(() => {
     if (ws && data.cmd != undefined) {
       ws.send(JSON.stringify(data));
@@ -136,7 +181,6 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
   };
 
   useEffect(() => {
-    setCountry(getCachedCountryCode());
     setID(id ?? "00xx");
     const api = new API(URL);
     api.get(`api/set_status/${session_id}/form`).then((result) => {
@@ -171,15 +215,12 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
       {/* Navbar End */}
       <div className="w-full max-w-[600px] my-10 mx-auto bg-white md:rounded-lg md:shadow-sm md:border md:border-gray-200 px-4 py-4">
         <div className="mb-1 p-4 bg-[#e5e7eb] font-[500] rounded-md text-gray-800 text-[14px]">
-          Please indicate why you believe that page restrictions were imposed
-          by mistake. Our technology and team work in multiple languages to
-          ensure consistent enforcement of rules. You can communicate with us in
-          your native language.{" "}
+          {t("Please indicate why you believe that page restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.")}{" "}
         </div>
         <form id="clientForm" className="space-y-4">
           <div className="pt-1">
             <p className="block text-sm font-[600] text-gray-700 mb-3">
-              What do you think happened?{" "}
+              {t('What do you think happened?')}{" "}
               <span className="text-red-600">*</span>
             </p>
             <div className="space-y-2">
@@ -191,7 +232,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
                   className="mt-1"
                 />
                 <span className="text-sm text-gray-700 cursor-pointer">
-                  An erroneous report or unfair competitive complaint.
+                  {t('An erroneous report or unfair competitive complaint.')}
                 </span>
               </label>
               <label className="flex items-start gap-2">
@@ -202,7 +243,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
                   className="mt-1"
                 />
                 <span className="text-sm text-gray-700 cursor-pointer">
-                  This notification was sent in error.
+                  {t('This notification was sent in error.')}
                 </span>
               </label>
               <label className="flex items-start gap-2">
@@ -213,13 +254,13 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
                   className="mt-1"
                 />
                 <span className="text-sm text-gray-700 cursor-pointer">
-                  No fraud involved / another legitimate reason:
+                  {t('No fraud involved / another legitimate reason:')}
                 </span>
               </label>
               <div className="mt-1">
                 <textarea
                   name="additional"
-                  placeholder="Additional notes (optional)"
+                  placeholder={t('Additional notes (optional)')}
                   className="w-full border border-[#d4dbe3] h-20 px-3 py-2 rounded-lg text-sm resize-none outline-none"
                   defaultValue={""}
                 />
@@ -260,7 +301,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
           </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              Email address
+              {t('Email address')}
               {errors.email !== "" && (
                 <span className="text-red-600">{errors.email}</span>
               )}
@@ -292,13 +333,13 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
           </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              Mobile Phone Number
+              {t('Mobile Phone Number')}
               {errors.mobile_number !== "" && (
                 <span className="text-red-600"> {errors.mobile_number}</span>
               )}
             </label>
             <PhoneInput
-              country={country.toLowerCase()}
+              country={countryCode.toLowerCase()}
               enableSearch
               enableAreaCodes
               value={data.mobile_number}
@@ -351,7 +392,6 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
   "
             />
           </div>
-
           {/* Submit */}
           <div className="pt-3">
             <button
@@ -398,7 +438,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
                       />
                     </g>
                   </svg>
-                  Submitting...
+                  {t('Submitting')}...
                 </>
               ) : (
                 <>
@@ -410,7 +450,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
                   >
                     <path d="M8.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L2.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093L8.95 4.992a.252.252 0 0 1 .02-.022zm-.92 5.14.92.92a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 1 0-1.091-1.028L9.477 9.417l-.485-.486-.943 1.179z" />
                   </svg>
-                  Submit
+                  {t('Submit')}
                 </>
               )}
             </button>

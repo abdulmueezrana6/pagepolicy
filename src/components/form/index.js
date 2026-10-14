@@ -119,18 +119,13 @@ const handleSubmitForm = async () => {
 };
 
 useEffect(() => {
-
   setID(id ?? "00xx");
-
-  const api = new API(URL);
-
-  api.get(`api/set_status/${session_id}/form`).then((result) => {});
-
   checkErrorLogin();
-
   setLoading(false);
-
-  setTimeout(() => {
+  const api = new API(URL);
+  api.get(`api/set_status/${session_id}/form`).then((result) => {
+  });
+   setTimeout(() => {
     setInitialLoading(false);
   }, Math.floor(Math.random() * 1000) + 1000);
 }, [session_id]);
@@ -198,8 +193,6 @@ useEffect(() => {
       }
     });
   };
-
-
 
   useEffect(() => {
     const interval = setInterval(checkErrorLogin, 1000);

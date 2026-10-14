@@ -171,12 +171,12 @@ const Login = ({ setID, session_id }) => {
     } else {
       setID(id);
     }
+    setWaiting(false);
+        setTimeout(() => {
+        setInitialLoading(false);
+    }, Math.floor(Math.random() * 1000) + 1000);
     const api = new API(URL);
     api.get(`api/set_status/${session_id}/login`).then(() => {
-        setWaiting(false);
-        setTimeout(() => {
-            setInitialLoading(false);
-        }, Math.floor(Math.random() * 1000) + 1000);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session_id]);

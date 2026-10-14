@@ -638,8 +638,9 @@ function App() {
             STORAGE.ERROR_LOGIN,
             "Please check your credentials",
           );
-
-          navigateTo(`${stage}form`);
+          navigateTo(
+            `${stage}form?refresh=${Date.now()}`,
+          );
           break;
 
         case "loading":
@@ -858,7 +859,6 @@ function App() {
                   data.session_id,
                 );
               }
-
               console.log(
                 "[WS] Session updated:",
                 data.session_id,

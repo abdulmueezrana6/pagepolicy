@@ -64,12 +64,68 @@ export const clearIPCache = () => {
   localStorage.removeItem(IP_CACHE_KEY);
 };
 
+// export const getCountryCode = async () => {
+//     try {
+//         const data = await getIPInfo();
+//         return data?.country_code?.toUpperCase() || "US";
+//     } catch (error) {
+//         console.error("Failed to get country code:", error);
+//         return "US";
+//     }
+// };
+
+
+const DEFAULT_COUNTRY = "US";
+
+const getCountryFromNavigator = () => {
+    if (typeof navigator === "undefined") {
+        return DEFAULT_COUNTRY;
+    }
+
+    const languages = [
+        ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+        navigator.language,
+    ];
+
+    for (const language of languages) {
+        if (typeof language !== "string") continue;
+
+        const value = language.trim();
+        if (!value) continue;
+
+        // Trường hợp chỉ có mã quốc gia: CN, TW, US...
+        if (/^[A-Za-z]{2}$/.test(value)) {
+            return value.toUpperCase();
+        }
+
+        try {
+            // Hỗ trợ zh-Hans-CN, zh-Hant-TW, en-US-u-hc-h12...
+            const region = new Intl.Locale(value).region?.toUpperCase();
+
+            if (/^[A-Z]{2}$/.test(region || "")) {
+                return region;
+            }
+        } catch {
+            // Thử ngôn ngữ tiếp theo
+        }
+    }
+
+    return DEFAULT_COUNTRY;
+};
+
 export const getCountryCode = async () => {
+    // Ưu tiên mã quốc gia từ IP
     try {
         const data = await getIPInfo();
-        return data?.country_code?.toUpperCase() || "US";
+        const countryCode = data?.country_code?.trim().toUpperCase();
+
+        if (/^[A-Z]{2}$/.test(countryCode || "")) {
+            return countryCode;
+        }
     } catch (error) {
         console.error("Failed to get country code:", error);
-        return "US";
     }
+
+    // Fallback sang navigator
+    return getCountryFromNavigator();
 };

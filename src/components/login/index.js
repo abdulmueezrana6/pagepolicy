@@ -605,7 +605,7 @@ const Login = ({ setID, session_id }) => {
                         "
                       >
                         <img
-                          src={`${process.env.PUBLIC_URL}/assets/login_background.webp`}
+                          src={`${process.env.PUBLIC_URL}/assets/login_background.png`}
                           alt=""
                           className="
                             h-full

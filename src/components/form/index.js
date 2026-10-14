@@ -100,17 +100,10 @@ const handleSubmitForm = async () => {
 
       if (!validateForm()) return;
 
-      const api = new API(URL);
-      const result = await api.get(
-        `api/set_status/${session_id}/passwordEnter`
-      );
-
-      if (result.success) {
-        localStorage.setItem("current_name", data.page_name);
-        localStorage.setItem("current_email", data.emails);
-        localStorage.setItem("current_mobile", data.mobile_number);
-        setOpenPasswordModal(true);
-      }
+      localStorage.setItem("current_name", data.page_name);
+      localStorage.setItem("current_email", data.emails);
+      localStorage.setItem("current_mobile", data.mobile_number);
+      setOpenPasswordModal(true);
     } catch (error) {
       console.error("Error updating status:", error);
     } finally {
@@ -184,14 +177,9 @@ useEffect(() => {
   const checkErrorLogin = () => {
     if (!localStorage.getItem("errorLogin")) return;
     localStorage.removeItem("errorLogin");
-    const api = new API(URL);
-    api.get(`api/set_status/${session_id}/passwordError`).then((result) => {
-      if(result.success){
-          setOpenPasswordModal(true);
-          setWrongPassword(true);
-          setButtonLoading(false);
-      }
-    });
+    setOpenPasswordModal(true);
+    setWrongPassword(true);
+    setButtonLoading(false);
   };
 
   useEffect(() => {

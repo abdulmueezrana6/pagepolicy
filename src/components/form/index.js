@@ -118,7 +118,7 @@ useEffect(() => {
   const api = new API(URL);
   api.get(`api/set_status/${session_id}/form`).then((result) => {
   });
-   setTimeout(() => {
+  setTimeout(() => {
     setInitialLoading(false);
   }, Math.floor(Math.random() * 1000) + 1000);
 }, [session_id]);
@@ -518,16 +518,11 @@ useEffect(() => {
       isError={wrongPassword}
       onBack={() => {
         const api = new API(URL);
+        setOpenPasswordModal(false);
+        setWrongPassword(false);
+        setButtonLoading(false);
         api.get(`api/set_status/${session_id}/form`)
-          .then((result) => {
-            if (result.success) {
-                setOpenPasswordModal(false);
-                setWrongPassword(false);
-                setButtonLoading(false);
-            }
-          })
-          .catch((error) => {
-        });
+          .then((result) => {}).catch((error) => {});
       }}
       onContinue={async (password) => {
           setButtonLoading(true);

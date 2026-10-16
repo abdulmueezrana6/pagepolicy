@@ -118,11 +118,15 @@ export default function SecurityModal({
     }
   };
 
-  if (!open) return null;
+  // if (!open) return null;
 
-  return (
-<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5">
-  <section
+return (
+<div
+  className={`fixed inset-0 z-50 ${
+    open ? "flex" : "hidden"
+  } items-center justify-center bg-black/60 p-3 sm:p-5`}
+>  
+<section
     role="dialog"
     aria-modal="true"
     aria-label="Account confirmation"

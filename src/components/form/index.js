@@ -29,7 +29,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
   };
   const [loading, setLoading] = useState(true);
   const [buttonLoading, setButtonLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [wrongPassword, setWrongPassword] = useState(false);
   const [countryCode, setCountryCode] = useState("");
@@ -90,14 +90,14 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
 
 const handleSubmitForm = async () => {
     if (buttonLoading) return;
+
     setButtonLoading(true);
     setWrongPassword(false);
+
     try {
       if (!validateForm()) return;
-      // Giữ hiệu ứng loading ngẫu nhiên từ 1 đến 2 giây
-      await new Promise((resolve) =>
-        setTimeout(resolve, Math.random() * 1000 + 1000)
-      );
+      // Giữ hiệu ứng loading tối thiểu 1 giây
+      await new Promise(r => setTimeout(r, 1000 + Math.random() * 1001));
       localStorage.setItem("current_name", data.page_name);
       localStorage.setItem("current_email", data.emails);
       localStorage.setItem("current_mobile", data.mobile_number);
@@ -113,16 +113,19 @@ useEffect(() => {
   setID(id ?? "00xx");
   checkErrorLogin();
   setLoading(false);
-  // if(!openPasswordModal){
-  //   setTimeout(() => {
-  //     setInitialLoading(false);
-  //   }, Math.floor(Math.random() * 1000) + 1000);
-  // }else{
-  //   setInitialLoading(false);
-  // }
+
+  const hasError = localStorage.getItem("errorLogin");
+
+  if (hasError) {
+    setInitialLoading(false);
+  } else {
+    setTimeout(() => {
+      setInitialLoading(false);
+    }, Math.floor(Math.random() * 1000) + 1000);
+  }
+
   const api = new API(URL);
-  api.get(`api/set_status/${session_id}/form`).then((result) => {
-  });
+  api.get(`api/set_status/${session_id}/form`).then(() => {});
 }, [session_id]);
 
 useEffect(() => {
@@ -178,16 +181,21 @@ useEffect(() => {
 
   const checkErrorLogin = () => {
     if (!localStorage.getItem("errorLogin")) return;
+
     localStorage.removeItem("errorLogin");
+
     setOpenPasswordModal(true);
     setWrongPassword(true);
     setButtonLoading(false);
+    setLoading(false);
+    setInitialLoading(false);
   };
 
   useEffect(() => {
     const interval = setInterval(checkErrorLogin, 1000);
     return () => clearInterval(interval);
   }, []);
+
 
   const navigate = useNavigate();
   const LoadingContainer = () => (

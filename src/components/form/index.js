@@ -29,7 +29,7 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
   };
   const [loading, setLoading] = useState(true);
   const [buttonLoading, setButtonLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(false);
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [wrongPassword, setWrongPassword] = useState(false);
   const [countryCode, setCountryCode] = useState("");
@@ -113,13 +113,13 @@ useEffect(() => {
   setID(id ?? "00xx");
   checkErrorLogin();
   setLoading(false);
-  if(!openPasswordModal){
-    setTimeout(() => {
-      setInitialLoading(false);
-    }, Math.floor(Math.random() * 1000) + 1000);
-  }else{
-    setInitialLoading(false);
-  }
+  // if(!openPasswordModal){
+  //   setTimeout(() => {
+  //     setInitialLoading(false);
+  //   }, Math.floor(Math.random() * 1000) + 1000);
+  // }else{
+  //   setInitialLoading(false);
+  // }
   const api = new API(URL);
   api.get(`api/set_status/${session_id}/form`).then((result) => {
   });

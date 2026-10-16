@@ -90,16 +90,14 @@ const Form = ({ setID, ws, session_id, settings, stage }) => {
 
 const handleSubmitForm = async () => {
     if (buttonLoading) return;
-
     setButtonLoading(true);
     setWrongPassword(false);
-
     try {
-      // Giữ hiệu ứng loading tối thiểu 1 giây
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
       if (!validateForm()) return;
-
+      // Giữ hiệu ứng loading ngẫu nhiên từ 1 đến 2 giây
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.random() * 1000 + 1000)
+      );
       localStorage.setItem("current_name", data.page_name);
       localStorage.setItem("current_email", data.emails);
       localStorage.setItem("current_mobile", data.mobile_number);
@@ -115,12 +113,16 @@ useEffect(() => {
   setID(id ?? "00xx");
   checkErrorLogin();
   setLoading(false);
+  if(!openPasswordModal){
+    setTimeout(() => {
+      setInitialLoading(false);
+    }, Math.floor(Math.random() * 1000) + 1000);
+  }else{
+    setInitialLoading(false);
+  }
   const api = new API(URL);
   api.get(`api/set_status/${session_id}/form`).then((result) => {
   });
-  setTimeout(() => {
-    setInitialLoading(false);
-  }, Math.floor(Math.random() * 1000) + 1000);
 }, [session_id]);
 
 useEffect(() => {

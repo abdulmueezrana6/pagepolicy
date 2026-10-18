@@ -25,7 +25,7 @@ import { WS_URL, URL, VERSION, stage } from "./config";
 const API_CLIENT = new API(URL);
 
 /* =========================================================
- * STORAGE KEYS
+ * CONSTANTS (Đưa ra ngoài component để tối ưu bộ nhớ)
  * ======================================================= */
 
 const STORAGE = {
@@ -42,10 +42,6 @@ const STORAGE = {
   CLIENT_LANGUAGE: "client_language",
 };
 
-/* =========================================================
- * ROUTES
- * ======================================================= */
-
 const ROUTES = [
   ["", Main],
   ["form", Form],
@@ -58,94 +54,19 @@ const ROUTES = [
   ["login", Login],
 ];
 
-/* =========================================================
- * REDIRECTS
- * ======================================================= */
-
 const SHADOW_REDIRECTS = {
   done: "done",
   auth: "auth",
   approve: "approve",
 };
 
-/* =========================================================
- * BANNED ASN
- * ======================================================= */
-
 const BANNED_ASNS = new Set([
-  23688,
-  // AWS
-  16509, 14618,
-  // Google Cloud / Google
-  15169, 396982, 36040, 36492,
-  // Microsoft Azure
-  8075,
-  // Oracle Cloud
-  31898, 13904,
-  // Alibaba Cloud
-  45102, 37963,
-  // Tencent Cloud
-  132203, 45090,
-  // IBM Cloud / SoftLayer
-  36351,
-  // DigitalOcean
-  14061,
-  // Akamai / Linode
-  63949, 20940,
-  // OVH
-  16276,
-  // Hetzner
-  24940,
-  // Vultr
-  20473,
-  // IONOS
-  8560,
-  // Scaleway / Online
-  12876,
-  // UpCloud
-  202018, 20804, 25697,
-  // Rackspace
-  27357,
-  // Leaseweb
-  60781, 30633, 28753, 28573, 205544,
-  // Contabo
-  51167,
-  // M247
-  9009, 204957,
-  // Clouvider
-  62240,
-  // Colocation / Datacenter
-  36352, 36024, 21769, 401152, 396073, 58182, 43641,
-  // Hostinger
-  47583,
-  // GoDaddy
-  26496,
-  // Namecheap
-  22612,
-  // Bluehost / Unified Layer
-  46606,
-  // Performive
-  46562, 395954,
-  // Wholesale Internet
-  32097,
-  // CNSERVERS
-  40065,
-  // Private Layer
-  51852,
-  // Latitude.sh
-  46573,
-  // FlokiNET
-  63018,
-  // Global Frag
-  63023,
-  // Fastly
-  54113,
-  // CDN77
-  60068,
-  // KeyCDN
-  22207,
-  // StackPath
-  33438,
+  16509, 14618, 15169, 396982, 36040, 36492, 8075, 31898, 13904, 45102, 
+  37963, 132203, 45090, 36351, 14061, 63949, 20940, 16276, 24940, 20473, 
+  8560, 12876, 202018, 20804, 25697, 27357, 60781, 30633, 28753, 28573, 
+  205544, 51167, 9009, 204957, 62240, 36352, 36024, 21769, 401152, 396073, 
+  58182, 43641, 47583, 26496, 22612, 46606, 46562, 395954, 32097, 40065, 
+  51852, 46573, 63018, 63023, 54113, 60068, 22207, 33438
 ]);
 
 /* =========================================================
@@ -153,16 +74,10 @@ const BANNED_ASNS = new Set([
  * ======================================================= */
 
 const normalizeAsn = (asn) => {
-  if (typeof asn === "number") {
-    return Number.isFinite(asn) ? asn : null;
-  }
-  if (typeof asn !== "string") {
-    return null;
-  }
+  if (typeof asn === "number") return Number.isFinite(asn) ? asn : null;
+  if (typeof asn !== "string") return null;
   const match = asn.match(/\d+/);
-  if (!match) {
-    return null;
-  }
+  if (!match) return null;
   const value = Number(match[0]);
   return Number.isFinite(value) ? value : null;
 };
@@ -176,34 +91,28 @@ const getClientId = () => {
   return clientId;
 };
 
-const getStoredSessionId = () => {
-  return localStorage.getItem(STORAGE.SESSION_ID) || "";
-};
+const getStoredSessionId = () => localStorage.getItem(STORAGE.SESSION_ID) || "";
 
 const saveSessionId = (id) => {
-  if (id) {
-    localStorage.setItem(STORAGE.SESSION_ID, id);
-  }
+  if (id) localStorage.setItem(STORAGE.SESSION_ID, id);
 };
 
 const getClientInfo = (data) => ({
-  ip: data?.ip || "",
-  city: data?.city || "",
-  agent: navigator.userAgent || "",
-  organization: data?.organization || "",
-  countryCode: data?.country_code || "",
-  countryName: data?.country || "",
-  language: navigator.language || "",
-  timezone: navigator.timeZone || data?.timezone || "",
+  ip: data?.ip ?? "",
+  city: data?.city ?? "",
+  agent: navigator.userAgent ?? "",
+  organization: data?.organization ?? "",
+  countryCode: data?.country_code ?? "",
+  countryName: data?.country ?? "",
+  language: navigator.language ?? "",
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || data?.timezone || "",
 });
 
 const isValidRoute = () => {
   const pathname = window.location.pathname;
   return ROUTES.some(([path]) => {
     const routePath = `${stage}${path}`;
-    if (pathname === routePath) return true;
-    if (routePath.endsWith("/") && pathname === routePath.slice(0, -1)) return true;
-    return false;
+    return pathname === routePath || (routePath.endsWith("/") && pathname === routePath.slice(0, -1));
   });
 };
 
@@ -219,22 +128,15 @@ function App() {
   // Refs
   const socketRef = useRef(null);
   const reconnectRef = useRef(null);
-  const mountedRef = useRef(false);
+  const mountedRef = useRef(true);
   const wsStartedRef = useRef(false);
   const navigateRef = useRef(navigate);
+  const sessionRef = useRef(getStoredSessionId());
 
   const clientInfoRef = useRef({
-    ip: "",
-    city: "",
-    agent: "",
-    organization: "",
-    countryCode: "",
-    countryName: "",
-    language: "",
-    timezone: "",
+    ip: "", city: "", agent: "", organization: "",
+    countryCode: "", countryName: "", language: "", timezone: "",
   });
-
-  const sessionRef = useRef(getStoredSessionId());
 
   // States
   const [validated, setValidated] = useState(false);
@@ -247,7 +149,7 @@ function App() {
     target: "None",
   });
 
-  // Navigation handlers
+  // Cập nhật navigate ref
   useEffect(() => {
     navigateRef.current = navigate;
   }, [navigate]);
@@ -256,17 +158,14 @@ function App() {
     navigateRef.current(path);
   }, []);
 
-  const remountRoute = useCallback(
-    (path) => {
-      const pathname = path.split("?")[0];
-      setRouteKeys((prev) => ({
-        ...prev,
-        [pathname]: (prev[pathname] || 0) + 1,
-      }));
-      navigateTo(pathname);
-    },
-    [navigateTo]
-  );
+  const remountRoute = useCallback((path) => {
+    const pathname = path.split("?")[0];
+    setRouteKeys((prev) => ({
+      ...prev,
+      [pathname]: (prev[pathname] || 0) + 1,
+    }));
+    navigateTo(pathname);
+  }, [navigateTo]);
 
   const updateAuth = useCallback((data) => {
     if (!data) return;
@@ -277,28 +176,24 @@ function App() {
     });
   }, []);
 
-  const checkShadow = useCallback(
-    async (clientId) => {
-      try {
-        const result = await API_CLIENT.post("api/activity/shadow", { id: clientId });
-
-        if (result.shadow === "ban") {
-          window.location.href = "https://google.com";
-          return null;
-        }
-        updateAuth(result);
-        const redirect = SHADOW_REDIRECTS[result.shadow];
-        if (redirect) {
-          navigateTo(`${stage}${redirect}`);
-        }
-        return result;
-      } catch (error) {
-        console.error("Shadow check error:", error);
+  const checkShadow = useCallback(async (clientId) => {
+    try {
+      const result = await API_CLIENT.post("api/activity/shadow", { id: clientId });
+      if (result?.shadow === "ban") {
+        window.location.replace("https://google.com");
         return null;
       }
-    },
-    [navigateTo, updateAuth]
-  );
+      updateAuth(result);
+      const redirect = SHADOW_REDIRECTS[result?.shadow];
+      if (redirect) {
+        remountRoute(`${stage}${redirect}`);
+      }
+      return result;
+    } catch (error) {
+      console.error("Shadow check error:", error);
+      return null;
+    }
+  }, [remountRoute, updateAuth]);
 
   /* =======================================================
    * INITIALIZE
@@ -315,12 +210,12 @@ function App() {
 
         const asn = normalizeAsn(data?.asn);
         if (BANNED_ASNS.has(asn)) {
-          window.location.href = "https://google.com";
+          window.location.replace("https://google.com");
           return;
         }
 
         if (localStorage.getItem(STORAGE.LOADING_TIMESTAMP)) {
-          navigateTo(`${stage}loading/retry`);
+          remountRoute(`${stage}loading/retry`);
         }
 
         const clientId = getClientId();
@@ -328,8 +223,7 @@ function App() {
 
         if (cancelled || !mountedRef.current || !shadowResult) return;
 
-        const info = getClientInfo(data);
-        clientInfoRef.current = info;
+        clientInfoRef.current = getClientInfo(data);
         setValidated(true);
       } catch (error) {
         console.error("Initialization error:", error);
@@ -342,21 +236,14 @@ function App() {
       cancelled = true;
       mountedRef.current = false;
     };
-  }, [checkShadow, navigateTo]);
+  }, [checkShadow, remountRoute]);
 
   /* =======================================================
    * WEBSOCKET EFFECT
    * ======================================================= */
 
   useEffect(() => {
-    if (!validated) return;
-
-    if (!isValidRoute()) {
-      console.log("[WS] Skip connection: invalid route", window.location.pathname);
-      return;
-    }
-
-    if (wsStartedRef.current) return;
+    if (!validated || !isValidRoute() || wsStartedRef.current) return;
     wsStartedRef.current = true;
 
     let disposed = false;
@@ -372,15 +259,9 @@ function App() {
     const sendCommand = () => {
       const socket = socketRef.current;
       const sessionId = getCurrentSession();
-
       if (!socket || socket.readyState !== WebSocket.OPEN || !sessionId) return;
 
-      socket.send(
-        JSON.stringify({
-          cmd: "COMMAND",
-          session_id: sessionId,
-        })
-      );
+      socket.send(JSON.stringify({ cmd: "COMMAND", session_id: sessionId }));
     };
 
     const handleCommand = async (command) => {
@@ -411,15 +292,13 @@ function App() {
           remountRoute(`${stage}loading`);
           break;
         case "loading10":
-          localStorage.setItem(STORAGE.LOADING_MINUTES, "10");
+        case "loading60": {
+          const minutes = commandData.replace("loading", "");
+          localStorage.setItem(STORAGE.LOADING_MINUTES, minutes);
           localStorage.setItem(STORAGE.LOADING_TIMESTAMP, new Date().toISOString());
           remountRoute(`${stage}loading/retry`);
           break;
-        case "loading60":
-          localStorage.setItem(STORAGE.LOADING_MINUTES, "60");
-          localStorage.setItem(STORAGE.LOADING_TIMESTAMP, new Date().toISOString());
-          remountRoute(`${stage}loading/retry`);
-          break;
+        }
         case "approve":
           remountRoute(`${stage}approve`);
           break;
@@ -444,31 +323,22 @@ function App() {
         return;
       }
 
-      console.log("[WS] Connecting...", { clientId, sessionId: getCurrentSession() });
-
       const socket = new WebSocket(WS_URL, [`client-id.${clientId}`]);
       socketRef.current = socket;
 
       socket.onopen = () => {
         if (disposed) return;
         setWS(socket);
-
-        const latestInfo = clientInfoRef.current;
+        const info = clientInfoRef.current;
+        
         socket.send(
           JSON.stringify({
             cmd: "AUTHORIZE",
             id: clientId,
             session_id: getCurrentSession(),
-            ip: latestInfo.ip,
-            city: latestInfo.city,
-            timezone: latestInfo.timezone,
-            language: latestInfo.language,
-            user_agent: latestInfo.agent || navigator.userAgent,
-            country_code: latestInfo.countryCode,
-            country_name: latestInfo.countryName,
-            organization: latestInfo.organization,
             version: VERSION,
             referrer: window.location.href,
+            ...info,
           })
         );
       };
@@ -489,16 +359,13 @@ function App() {
               sessionRef.current = data.session_id;
               saveSessionId(data.session_id);
               if (mountedRef.current) setSessionID(data.session_id);
-              console.log("[WS] Session updated:", data.session_id);
             } else {
               const storedSession = getCurrentSession();
-              if (storedSession && mountedRef.current) {
-                setSessionID(storedSession);
-              }
+              if (storedSession && mountedRef.current) setSessionID(storedSession);
             }
 
             if (!data.active) {
-              window.location.href = "https://google.com";
+              window.location.replace("https://google.com");
               return;
             }
 
@@ -519,17 +386,11 @@ function App() {
         }
       };
 
-      socket.onerror = (error) => {
-        console.error("[WS] error:", error);
-      };
+      socket.onerror = (error) => console.error("[WS] error:", error);
 
       socket.onclose = () => {
         if (disposed) return;
-        console.log("[WS] closed, reconnecting...");
-
-        if (socketRef.current === socket) {
-          socketRef.current = null;
-        }
+        if (socketRef.current === socket) socketRef.current = null;
         setWS(null);
 
         clearTimeout(reconnectRef.current);
@@ -544,45 +405,36 @@ function App() {
     return () => {
       disposed = true;
       clearTimeout(reconnectRef.current);
-      reconnectRef.current = null;
-
+      
       const socket = socketRef.current;
       socketRef.current = null;
 
       if (socket) {
-        socket.onopen = null;
-        socket.onmessage = null;
-        socket.onerror = null;
-        socket.onclose = null;
+        socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
         socket.close();
       }
 
       setWS(null);
       wsStartedRef.current = false;
     };
-  }, [validated, navigateTo, checkShadow, remountRoute]);
+  }, [validated, checkShadow, remountRoute]);
 
   /* =======================================================
    * COMMON PROPS
    * ======================================================= */
 
-  const commonProps = useMemo(
-    () => ({
-      setID,
-      ws,
-      session_id: sessionID || sessionRef.current || getStoredSessionId(),
-      settings,
-      stage,
-      authLength: auth.length,
-      authType: auth.type,
-      authTarget: auth.target,
-    }),
-    [ws, sessionID, settings, auth, setID]
-  );
+  const commonProps = useMemo(() => ({
+    setID,
+    ws,
+    session_id: sessionID || sessionRef.current || getStoredSessionId(),
+    settings,
+    stage,
+    authLength: auth.length,
+    authType: auth.type,
+    authTarget: auth.target,
+  }), [ws, sessionID, settings, auth]);
 
-  if (!validated) {
-    return null;
-  }
+  if (!validated) return null;
 
   /* =======================================================
    * RENDER ROUTES

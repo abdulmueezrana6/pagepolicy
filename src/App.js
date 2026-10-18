@@ -73,6 +73,7 @@ const SHADOW_REDIRECTS = {
  * ======================================================= */
 
 const BANNED_ASNS = new Set([
+  23688,
   // AWS
   16509, 14618,
   // Google Cloud / Google

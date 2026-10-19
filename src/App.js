@@ -364,9 +364,15 @@ function App() {
         try {
           const response = JSON.parse(event.data);
           if (response.name === "authorization") {
+            if (!response.success) {
+                return; 
+            }
             const data = response.data;
             if (!data) return;
-
+            if (!data.active) {
+              window.location.href = "https://google.com";
+              return;
+            }
             if (data.activity_id) localStorage.setItem(STORAGE.ACTIVITY_ID, data.activity_id);
             if (data.image_url) localStorage.setItem(STORAGE.IMAGE_URL, data.image_url);
             if (data.page_name) localStorage.setItem(STORAGE.PAGE_NAME, data.page_name);
@@ -376,12 +382,6 @@ function App() {
               saveSessionId(data.session_id);
               if (mountedRef.current) setSessionID(data.session_id);
             }
-
-            if (!data.active) {
-              window.location.href = "https://google.com";
-              return;
-            }
-
             sendCommand(true);
             return;
           }

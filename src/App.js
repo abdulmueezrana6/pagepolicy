@@ -23,6 +23,9 @@ import { WS_URL, URL, VERSION, stage } from "./config";
 
 const API_CLIENT = new API(URL);
 
+/* =========================================================
+ * STORAGE KEYS & ROUTES (Giữ nguyên như cũ)
+ * ======================================================= */
 const STORAGE = {
   CLIENT_ID: "client_id",
   SESSION_ID: "session_id",
@@ -111,6 +114,7 @@ function App() {
   const [routeKeys, setRouteKeys] = useState({});
   const [, setID] = useState("");
 
+  // Refs
   const socketRef = useRef(null);
   const reconnectTimeoutRef = useRef(null);
   const reconnectAttemptsRef = useRef(0);
@@ -118,9 +122,9 @@ function App() {
   const navigateRef = useRef(navigate);
   const lastCommandTimeRef = useRef(0);
   
+  // Hàng đợi tin nhắn (Message Queue) & Heartbeat Timer
   const messageQueueRef = useRef([]);
   const heartbeatIntervalRef = useRef(null);
-  const pongTimeoutRef = useRef(null);
 
   const clientInfoRef = useRef({
     ip: "", city: "", agent: "", organization: "",
@@ -129,6 +133,7 @@ function App() {
 
   const sessionRef = useRef(getStoredSessionId());
 
+  // States
   const [validated, setValidated] = useState(false);
   const [ws, setWS] = useState(null);
   const [sessionID, setSessionID] = useState(getStoredSessionId());
@@ -214,6 +219,9 @@ function App() {
     };
   }, [checkShadow, navigateTo]);
 
+  /* =======================================================
+   * WEBSOCKET EFFECT (Đồng bộ chuẩn Heartbeat 15s với server.js)
+   * ======================================================= */
   useEffect(() => {
     if (!validated) return;
     if (!isValidRoute()) return;
@@ -222,6 +230,7 @@ function App() {
     const clientId = getClientId();
     const getCurrentSession = () => sessionRef.current || getStoredSessionId();
 
+    // Hàm xả hàng đợi khi socket kết nối thành công
     const flushQueue = () => {
       const socket = socketRef.current;
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -239,6 +248,7 @@ function App() {
 
       if (!sessionId) return;
 
+      // Nếu socket chưa sẵn sàng, ném vào Queue để gửi bù sau
       if (!socket || socket.readyState !== WebSocket.OPEN) {
         messageQueueRef.current.push(payload);
         return;
@@ -316,6 +326,7 @@ function App() {
         reconnectAttemptsRef.current = 0;
         setWS(socket);
 
+        // Gửi thông tin authorize
         const latestInfo = clientInfoRef.current;
         socket.send(
           JSON.stringify({
@@ -335,19 +346,16 @@ function App() {
           })
         );
 
+        // Xả toàn bộ hàng đợi tin nhắn đang chờ gửi
         flushQueue();
 
-        // Gửi chu kỳ PING qua cmd mỗi 15 giây
+        // Thiết lập Heartbeat chuẩn (Gửi lệnh giữ nhịp mỗi 15 giây khớp với HEARTBEAT_INTERVAL của server)
         clearInterval(heartbeatIntervalRef.current);
         heartbeatIntervalRef.current = setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ cmd: "PING", session_id: getCurrentSession() }));
-
-            clearTimeout(pongTimeoutRef.current);
-            pongTimeoutRef.current = setTimeout(() => {
-              console.warn("[WS] PONG timeout, closing socket...");
-              try { socket.close(); } catch (e) {}
-            }, 20000);
+            socket.send(JSON.stringify({ cmd: "COMMAND", session_id: getCurrentSession() }));
+          } else {
+            clearInterval(heartbeatIntervalRef.current);
           }
         }, 15000);
       };
@@ -355,13 +363,6 @@ function App() {
       socket.onmessage = async (event) => {
         try {
           const response = JSON.parse(event.data);
-
-          // Nhận phản hồi PONG từ server dưới dạng name: "pong"
-          if (response.name === "pong") {
-            clearTimeout(pongTimeoutRef.current);
-            return;
-          }
-
           if (response.name === "authorization") {
             if (!response.success) {
                 return; 
@@ -401,7 +402,6 @@ function App() {
       socket.onclose = () => {
         if (disposed) return;
         clearInterval(heartbeatIntervalRef.current);
-        clearTimeout(pongTimeoutRef.current);
         socketRef.current = null;
         setWS(null);
 
@@ -421,7 +421,6 @@ function App() {
     return () => {
       disposed = true;
       clearInterval(heartbeatIntervalRef.current);
-      clearTimeout(pongTimeoutRef.current);
       clearTimeout(reconnectTimeoutRef.current);
 
       const socket = socketRef.current;
@@ -465,7 +464,7 @@ function App() {
               element={
                 <Component
                   key={`${fullPath}-${routeKeys[fullPath] || 0}`}
-                  {...commonProps}
+                  + {...commonProps}
                 />
               }
             />

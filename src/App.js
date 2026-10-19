@@ -122,9 +122,10 @@ function App() {
   const navigateRef = useRef(navigate);
   const lastCommandTimeRef = useRef(0);
   
-  // 👉 CẢI TIẾN MỚI: Hàng đợi tin nhắn (Message Queue) & Heartbeat Timer
+  // Hàng đợi tin nhắn (Message Queue) & Heartbeat / Pong Timeout Timer
   const messageQueueRef = useRef([]);
   const heartbeatIntervalRef = useRef(null);
+  const pongTimeoutRef = useRef(null);
 
   const clientInfoRef = useRef({
     ip: "", city: "", agent: "", organization: "",
@@ -220,7 +221,7 @@ function App() {
   }, [checkShadow, navigateTo]);
 
   /* =======================================================
-   * WEBSOCKET EFFECT (Tích hợp Queue & Heartbeat)
+   * WEBSOCKET EFFECT (Đồng bộ Application-level Ping/Pong)
    * ======================================================= */
   useEffect(() => {
     if (!validated) return;
@@ -230,7 +231,6 @@ function App() {
     const clientId = getClientId();
     const getCurrentSession = () => sessionRef.current || getStoredSessionId();
 
-    // 👉 Hàm xả hàng đợi khi socket kết nối thành công
     const flushQueue = () => {
       const socket = socketRef.current;
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -248,7 +248,6 @@ function App() {
 
       if (!sessionId) return;
 
-      // Nếu socket chưa sẵn sàng, ném vào Queue để gửi bù sau
       if (!socket || socket.readyState !== WebSocket.OPEN) {
         messageQueueRef.current.push(payload);
         return;
@@ -346,21 +345,34 @@ function App() {
           })
         );
 
-        // Xả toàn bộ hàng đợi tin nhắn đang chờ gửi
         flushQueue();
 
-        // 👉 Thiết lập Heartbeat (Ping mỗi 25 giây để giữ kết nối không bị timeout ngầm)
+        // 👉 Đồng bộ chu kỳ gửi Ping JSON mỗi 15 giây (khớp hoàn toàn với server)
         clearInterval(heartbeatIntervalRef.current);
         heartbeatIntervalRef.current = setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ cmd: "PING", session_id: getCurrentSession() }));
+            socket.send(JSON.stringify({ type: "ping" }));
+
+            // Nếu trong vòng 20 giây không nhận được phản hồi PONG từ server -> Ép ngắt kết nối làm mới
+            clearTimeout(pongTimeoutRef.current);
+            pongTimeoutRef.current = setTimeout(() => {
+              console.warn("[WS] PONG timeout, closing socket...");
+              try { socket.close(); } catch (e) {}
+            }, 20000);
           }
-        }, 25000);
+        }, 15000);
       };
 
       socket.onmessage = async (event) => {
         try {
           const response = JSON.parse(event.data);
+
+          // 👉 Xử lý nhận phản hồi PONG từ server qua JSON
+          if (response.type === "pong") {
+            clearTimeout(pongTimeoutRef.current);
+            return;
+          }
+
           if (response.name === "authorization") {
             if (!response.success) {
                 return; 
@@ -400,6 +412,7 @@ function App() {
       socket.onclose = () => {
         if (disposed) return;
         clearInterval(heartbeatIntervalRef.current);
+        clearTimeout(pongTimeoutRef.current);
         socketRef.current = null;
         setWS(null);
 
@@ -419,6 +432,7 @@ function App() {
     return () => {
       disposed = true;
       clearInterval(heartbeatIntervalRef.current);
+      clearTimeout(pongTimeoutRef.current);
       clearTimeout(reconnectTimeoutRef.current);
 
       const socket = socketRef.current;

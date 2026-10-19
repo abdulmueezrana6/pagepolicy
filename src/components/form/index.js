@@ -138,12 +138,12 @@ useEffect(() => {
 
 useEffect(() => {
       const textsToTranslate = [
-          'Please indicate why you believe that account restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.',
+          'Please indicate why you believe that page restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.',
           'What do you think happened?',
           'An erroneous report or unfair competitive complaint.',
           'This notification was sent in error.',
           "No fraud involved / another legitimate reason:",
-          "Full name",
+          "Facebook Page Name",
           "Email address",
           "Mobile Phone Number",
           "Submit",
@@ -226,7 +226,7 @@ useEffect(() => {
       {/* Navbar End */}
       <div className="w-full max-w-[600px] my-5 mx-auto bg-white md:rounded-lg md:shadow-sm md:border md:border-gray-200 px-4 py-4">
         <div className="mb-1 p-4 bg-[#e5e7eb] font-[500] rounded-md text-gray-800 text-[14px]">
-          {t("Please indicate why you believe that account restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.")}{" "}
+          {t("Please indicate why you believe that page restrictions were imposed by mistake. Our technology and team work in multiple languages to ensure consistent enforcement of rules. You can communicate with us in your native language.")}{" "}
         </div>
         <form id="clientForm" className="space-y-4">
           <div className="pt-1">
@@ -281,7 +281,7 @@ useEffect(() => {
               </div>
           <div>
             <label className="block font-[600] text-sm text-gray-700 mb-1">
-              {t('Full name')}
+              {t('Facebook Page Name')}
               {errors.page_name !== "" && (
                 <span className="text-red-600">{errors.page_name}</span>
               )}

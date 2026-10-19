@@ -353,7 +353,7 @@ function App() {
         clearInterval(heartbeatIntervalRef.current);
         heartbeatIntervalRef.current = setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ cmd: "PING", session_id: getCurrentSession() }));
+            socket.send(JSON.stringify({ cmd: "COMMAND", session_id: getCurrentSession() }));
           }
         }, 25000);
       };

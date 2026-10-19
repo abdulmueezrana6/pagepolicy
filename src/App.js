@@ -176,13 +176,13 @@ function App() {
       }
       updateAuth(result);
       const redirect = SHADOW_REDIRECTS[result?.shadow];
-      if (redirect) navigateTo(`${stage}${redirect}`);
+      if (redirect) remountRoute(`${stage}${redirect}`);
       return result;
     } catch (error) {
       console.error("Shadow check error:", error);
       return null;
     }
-  }, [navigateTo, updateAuth]);
+  }, [remountRoute, updateAuth]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -198,11 +198,9 @@ function App() {
           window.location.href = "https://google.com";
           return;
         }
-
         if (localStorage.getItem(STORAGE.LOADING_TIMESTAMP)) {
           navigateTo(`${stage}loading/retry`);
         }
-
         const clientId = getClientId();
         const shadowResult = await checkShadow(clientId);
         if (cancelled || !mountedRef.current || !shadowResult) return;
